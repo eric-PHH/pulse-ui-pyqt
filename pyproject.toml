@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulse-ui-pyqt"
+version = "0.1.0"
+description = "Pulse UI - a self-drawn Fluent-style widget library for PyQt5"
+readme = "README.md"
+requires-python = ">=3.8"
+authors = [{ name = "Eric Peng" }]
+keywords = ["pyqt5", "qt", "widgets", "gui", "desktop", "fluent"]
+license = { text = "GPL-3.0-or-later" }
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Win32 (MS Windows)",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.10",
+    "Topic :: Software Development :: User Interfaces",
+    "Topic :: Software Development :: Widget Sets",
+]
+dependencies = ["PyQt5>=5.15"]
+
+[project.urls]
+Homepage = "https://github.com/eric-PHH/pulse-ui-pyqt"
+Source = "https://github.com/eric-PHH/pulse-ui-pyqt"
+Issues = "https://github.com/eric-PHH/pulse-ui-pyqt/issues"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+include = ["pulseui*"]
+namespaces = false

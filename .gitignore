@@ -1,0 +1,26 @@
+# 构建与运行产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+*.spec
+
+# 虚拟环境
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# 本地素材：旧库对照、还原出的原始资源、截图中间产物
+other_reference_projects/
+assets/pulsewidgets_qt5/
+assets/pulseframelesswindow_qt5/
+tools/_*.png
+
+# 彼此嵌套的独立仓库
+pulse-widgets/
