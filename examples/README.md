@@ -1,0 +1,38 @@
+# 示例 demo
+
+四个能直接跑起来的工业界面，全部只用 `pulseui` 的控件和自己画的布局，没有第三方组件。
+每个 demo 一个 `.py` + 一个同名 `.md`（讲分区和接口怎么接自己的设备）。
+
+| 截图 | 文件 | 说明 | 主题 |
+| --- | --- | --- | --- |
+| ![](screenshots/01_line_monitor.png) | [`01_line_monitor.py`](01_line_monitor.py) | 生产线总览：工位状态灯、安灯灯塔、KPI、趋势与工艺棒条 | 深色 |
+| ![](screenshots/02_machine_panel.png) | [`02_machine_panel.py`](02_machine_panel.py) | 单机面板：三块指针表 + 四条棒条 + 双通道曲线 | 浅色 |
+| ![](screenshots/03_tank_farm.png) | [`03_tank_farm.py`](03_tank_farm.py) | 罐区监控：6 个液位柱、泵阀状态、进出料流量 | 深色 |
+| ![](screenshots/04_vibration_monitor.png) | [`04_vibration_monitor.py`](04_vibration_monitor.py) | 异音检测工位：判定灯、主频表、三段能量、记录列表 | 浅色 |
+
+## 跑起来
+
+```bash
+pip install -e .              # 或者在仓库根直接跑，demo 会自己加 sys.path
+python examples/01_line_monitor.py
+```
+
+每个 demo 都支持 `--shot <路径>`，只渲染一张 PNG 就退出，方便出文档图。
+
+## 重新生成截图
+
+```bash
+python tools/render_demos.py
+```
+
+输出的图在 `examples/screenshots/`，README 和每个 demo 的 md 都引用这里的文件。
+注意截图走的是默认（windows）平台，不能用 `QT_QPA_PLATFORM=offscreen`——
+那种模式下 `drawText` 不出字，截出来只有图形。
+
+## `demo_kit.py`
+
+四个 demo 共用的几个小工具：`DemoWindow`（刷主题底色）、`card()`（统一圆角卡片）、
+`kpi()`、`line()`、`grab()`（离屏截图）。它不是控件库的一部分，只服务 examples。
+
+关于 `DemoWindow`：`pulseui` 的窗口背景默认交给 Windows 的 Mica/亚克力去画，
+离屏截图里是透明的；demo 要能在任何平台上截图和录屏，所以自己刷一层主题底色。
