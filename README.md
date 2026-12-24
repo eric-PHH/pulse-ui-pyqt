@@ -3,7 +3,7 @@
 一套自绘的 Fluent 风格 PyQt5 控件库：119 个源模块、43 个代表控件可稳定构造函数化，
 图标全部是自绘单色 SVG，样式表也在仓库里可改。
 
-> A self-drawn Fluent-style widget library for PyQt5. All 373 icons and every qss
+> A self-drawn Fluent-style widget library for PyQt5. All 413 icons and every qss
 > file in `assets/` are original work drawn for this project.
 
 - 许可证：**GPL-3.0-or-later**（见 [LICENSE](LICENSE)）
@@ -16,9 +16,20 @@
 
 ![light](tools/gallery_light.png)
 
-全部 174 个图标（深色主题下取白色版本）：
+全部 194 个图标（深色主题下取白色版本）：
 
 ![icons](tools/icon_sheet_black.png)
+
+工业控制一组（20 个，上图左为 64px、左下为 16px 实际尺寸）：
+
+![industrial](tools/icon_industrial.png)
+
+```python
+PulseIcon.MOTOR, PulseIcon.VALVE, PulseIcon.PUMP, PulseIcon.FAN, PulseIcon.CONVEYOR,
+PulseIcon.ROBOT_ARM, PulseIcon.PLC, PulseIcon.SENSOR, PulseIcon.THERMOMETER, PulseIcon.GAUGE,
+PulseIcon.FLOW, PulseIcon.TANK, PulseIcon.BARCODE, PulseIcon.RFID, PulseIcon.CYLINDER,
+PulseIcon.BEARING, PulseIcon.INVERTER, PulseIcon.SERVO, PulseIcon.ESTOP, PulseIcon.ANTENNA
+```
 
 ## 安装
 
@@ -66,7 +77,7 @@ from pulseui.icons.icon import PulseIcon, recolorSvg
 图标是 24×24 网格、2px 等宽描边、圆头线帽的单色 SVG，`black` / `white` 两套随主题切换：
 
 ```
-assets/icons/            174 个图标 × 2 色
+assets/icons/            194 个图标 × 2 色
 assets/icons/check_box/  Accept、PartialAccept
 assets/icons/spin_box/   Up、Down
 assets/icons/info_bar/   Info / Success / Warning / Error × light/dark
@@ -120,7 +131,7 @@ tools/          图标生成、资源编译、结构迁移、冒烟测试脚本
 
 ```bash
 python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示/刷新
-python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 174×2 个图标非空
+python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
 ```
 
 当前状态：`compileall` 通过、`import pulseui` 导出 318 个符号、冒烟 43/43 通过。

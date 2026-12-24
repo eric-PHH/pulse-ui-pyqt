@@ -98,6 +98,8 @@
         <file>icons/Album_white.svg</file>
         <file>icons/Alignment_black.svg</file>
         <file>icons/Alignment_white.svg</file>
+        <file>icons/Antenna_black.svg</file>
+        <file>icons/Antenna_white.svg</file>
         <file>icons/Application_black.svg</file>
         <file>icons/Application_white.svg</file>
         <file>icons/Asterisk_black.svg</file>
@@ -106,8 +108,12 @@
         <file>icons/BackToWindow_white.svg</file>
         <file>icons/BackgroundColor_black.svg</file>
         <file>icons/BackgroundColor_white.svg</file>
+        <file>icons/Barcode_black.svg</file>
+        <file>icons/Barcode_white.svg</file>
         <file>icons/Basketball_black.svg</file>
         <file>icons/Basketball_white.svg</file>
+        <file>icons/Bearing_black.svg</file>
+        <file>icons/Bearing_white.svg</file>
         <file>icons/Bluetooth_black.svg</file>
         <file>icons/Bluetooth_white.svg</file>
         <file>icons/BookShelf_black.svg</file>
@@ -176,10 +182,14 @@
         <file>icons/Connect_white.svg</file>
         <file>icons/Constract_black.svg</file>
         <file>icons/Constract_white.svg</file>
+        <file>icons/Conveyor_black.svg</file>
+        <file>icons/Conveyor_white.svg</file>
         <file>icons/Copy_black.svg</file>
         <file>icons/Copy_white.svg</file>
         <file>icons/Cut_black.svg</file>
         <file>icons/Cut_white.svg</file>
+        <file>icons/Cylinder_black.svg</file>
+        <file>icons/Cylinder_white.svg</file>
         <file>icons/DateTime_black.svg</file>
         <file>icons/DateTime_white.svg</file>
         <file>icons/Delete_black.svg</file>
@@ -196,6 +206,8 @@
         <file>icons/Down_white.svg</file>
         <file>icons/Download_black.svg</file>
         <file>icons/Download_white.svg</file>
+        <file>icons/EStop_black.svg</file>
+        <file>icons/EStop_white.svg</file>
         <file>icons/Edit_black.svg</file>
         <file>icons/Edit_white.svg</file>
         <file>icons/Education_black.svg</file>
@@ -208,6 +220,8 @@
         <file>icons/EraseTool_white.svg</file>
         <file>icons/ExpressiveInputEntry_black.svg</file>
         <file>icons/ExpressiveInputEntry_white.svg</file>
+        <file>icons/Fan_black.svg</file>
+        <file>icons/Fan_white.svg</file>
         <file>icons/Feedback_black.svg</file>
         <file>icons/Feedback_white.svg</file>
         <file>icons/Filter_black.svg</file>
@@ -218,6 +232,8 @@
         <file>icons/FitPage_white.svg</file>
         <file>icons/Flag_black.svg</file>
         <file>icons/Flag_white.svg</file>
+        <file>icons/Flow_black.svg</file>
+        <file>icons/Flow_white.svg</file>
         <file>icons/FolderAdd_black.svg</file>
         <file>icons/FolderAdd_white.svg</file>
         <file>icons/Folder_black.svg</file>
@@ -234,6 +250,8 @@
         <file>icons/FullScreen_white.svg</file>
         <file>icons/Game_black.svg</file>
         <file>icons/Game_white.svg</file>
+        <file>icons/Gauge_black.svg</file>
+        <file>icons/Gauge_white.svg</file>
         <file>icons/GitHub_black.svg</file>
         <file>icons/GitHub_white.svg</file>
         <file>icons/Globe_black.svg</file>
@@ -260,6 +278,8 @@
         <file>icons/ImageExport_white.svg</file>
         <file>icons/Info_black.svg</file>
         <file>icons/Info_white.svg</file>
+        <file>icons/Inverter_black.svg</file>
+        <file>icons/Inverter_white.svg</file>
         <file>icons/Label_black.svg</file>
         <file>icons/Label_white.svg</file>
         <file>icons/Language_black.svg</file>
@@ -294,6 +314,8 @@
         <file>icons/MixVolumes_white.svg</file>
         <file>icons/More_black.svg</file>
         <file>icons/More_white.svg</file>
+        <file>icons/Motor_black.svg</file>
+        <file>icons/Motor_white.svg</file>
         <file>icons/Move_black.svg</file>
         <file>icons/Move_white.svg</file>
         <file>icons/Movie_black.svg</file>
@@ -332,12 +354,16 @@
         <file>icons/PlaySolid_white.svg</file>
         <file>icons/Play_black.svg</file>
         <file>icons/Play_white.svg</file>
+        <file>icons/Plc_black.svg</file>
+        <file>icons/Plc_white.svg</file>
         <file>icons/PowerButton_black.svg</file>
         <file>icons/PowerButton_white.svg</file>
         <file>icons/Print_black.svg</file>
         <file>icons/Print_white.svg</file>
         <file>icons/Projector_black.svg</file>
         <file>icons/Projector_white.svg</file>
+        <file>icons/Pump_black.svg</file>
+        <file>icons/Pump_white.svg</file>
         <file>icons/QRCode_black.svg</file>
         <file>icons/QRCode_white.svg</file>
         <file>icons/Question_black.svg</file>
@@ -352,10 +378,14 @@
         <file>icons/Remove_white.svg</file>
         <file>icons/Return_black.svg</file>
         <file>icons/Return_white.svg</file>
+        <file>icons/Rfid_black.svg</file>
+        <file>icons/Rfid_white.svg</file>
         <file>icons/RightArrow_black.svg</file>
         <file>icons/RightArrow_white.svg</file>
         <file>icons/Ringer_black.svg</file>
         <file>icons/Ringer_white.svg</file>
+        <file>icons/RobotArm_black.svg</file>
+        <file>icons/RobotArm_white.svg</file>
         <file>icons/Robot_black.svg</file>
         <file>icons/Robot_white.svg</file>
         <file>icons/Rotate_black.svg</file>
@@ -376,6 +406,10 @@
         <file>icons/SendFill_white.svg</file>
         <file>icons/Send_black.svg</file>
         <file>icons/Send_white.svg</file>
+        <file>icons/Sensor_black.svg</file>
+        <file>icons/Sensor_white.svg</file>
+        <file>icons/Servo_black.svg</file>
+        <file>icons/Servo_white.svg</file>
         <file>icons/Setting_black.svg</file>
         <file>icons/Setting_white.svg</file>
         <file>icons/Share_black.svg</file>
@@ -400,6 +434,10 @@
         <file>icons/Sync_white.svg</file>
         <file>icons/Tag_black.svg</file>
         <file>icons/Tag_white.svg</file>
+        <file>icons/Tank_black.svg</file>
+        <file>icons/Tank_white.svg</file>
+        <file>icons/Thermometer_black.svg</file>
+        <file>icons/Thermometer_white.svg</file>
         <file>icons/Tiles_black.svg</file>
         <file>icons/Tiles_white.svg</file>
         <file>icons/Train_black.svg</file>
@@ -416,6 +454,8 @@
         <file>icons/Update_white.svg</file>
         <file>icons/VPN_black.svg</file>
         <file>icons/VPN_white.svg</file>
+        <file>icons/Valve_black.svg</file>
+        <file>icons/Valve_white.svg</file>
         <file>icons/Video_black.svg</file>
         <file>icons/Video_white.svg</file>
         <file>icons/View_black.svg</file>

@@ -728,6 +728,28 @@ class PulseIcon(PulseIconBase, Enum):
     EMOJI_TAB_SYMBOLS = "EmojiTabSymbols"
     EXPRESSIVE_INPUT_ENTRY = "ExpressiveInputEntry"
 
+    # 工业控制
+    MOTOR = "Motor"
+    VALVE = "Valve"
+    PUMP = "Pump"
+    FAN = "Fan"
+    CONVEYOR = "Conveyor"
+    ROBOT_ARM = "RobotArm"
+    PLC = "Plc"
+    SENSOR = "Sensor"
+    THERMOMETER = "Thermometer"
+    GAUGE = "Gauge"
+    FLOW = "Flow"
+    TANK = "Tank"
+    BARCODE = "Barcode"
+    RFID = "Rfid"
+    CYLINDER = "Cylinder"
+    BEARING = "Bearing"
+    INVERTER = "Inverter"
+    SERVO = "Servo"
+    ESTOP = "EStop"
+    ANTENNA = "Antenna"
+
     def path(self, theme=Theme.AUTO):
         return f':/pulseui/icons/{self.value}_{getIconColor(theme)}.svg'
 
