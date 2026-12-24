@@ -2,11 +2,11 @@
 
 ![social preview](docs/social_preview.png)
 
-一套自绘的 Fluent 风格 PyQt5 控件库：120 余个源模块、6 个工业控件、43 个代表控件可稳定构造函数化，
+一套自绘的现代扁平风格 PyQt5 控件库：120 余个源模块、6 个工业控件、43 个代表控件可稳定构造函数化，
 图标全部是自绘单色 SVG，样式表也在仓库里可改。
 
-> A self-drawn Fluent-style widget library for PyQt5. All 413 icons and every qss
-> file in `assets/` are original work drawn for this project.
+> A self-drawn, modern flat-style widget library for PyQt5. All 413 icons and every
+> qss file in `assets/` are original work drawn for this project.
 
 - 许可证：**GPL-3.0-or-later**（见 [LICENSE](LICENSE)）
 - 作者：Eric Peng
@@ -221,5 +221,5 @@ Copyright (C) 2026 Eric Peng。
 
 ## 致谢
 
-PyQt5 与 Qt 提供底层能力；Fluent Design 的设计语言属于 Microsoft。
+PyQt5 与 Qt 提供底层能力；界面风格、配色与图标为本项目自行设计。
 本项目的图标与样式为独立绘制，未使用第三方图标素材。

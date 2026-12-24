@@ -11,20 +11,20 @@ StackedWidget[isTransparent=true] {
     border: none;
 }
 
-SplitFluentWindow>StackedWidget {
+SplitPulseWindow>StackedWidget {
     border-top-left-radius: 0px;
     border-top: none;
 }
 
-FluentWindowBase {
+PulseWindowBase {
     background-color: transparent;
 }
 
-FluentTitleBar, SplitTitleBar {
+PulseTitleBar, SplitTitleBar {
     background-color: transparent;
 }
 
-FluentTitleBar>QLabel#titleLabel,
+PulseTitleBar>QLabel#titleLabel,
 SplitTitleBar>QLabel#titleLabel {
     color: black;
     background: transparent;
@@ -32,7 +32,7 @@ SplitTitleBar>QLabel#titleLabel {
     padding: 0 4px
 }
 
-MSFluentTitleBar>QLabel#titleLabel {
+MSPulseTitleBar>QLabel#titleLabel {
     padding: 0 10px
 }
 

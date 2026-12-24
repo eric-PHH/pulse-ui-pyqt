@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pulse-ui-pyqt"
-version = "0.3.0"
-description = "Pulse UI - a self-drawn Fluent-style widget library for PyQt5"
+version = "0.3.1"
+description = "Pulse UI - a self-drawn, modern flat-style widget library for PyQt5, with industrial controls"
 readme = "README.md"
 requires-python = ">=3.8"
 authors = [{ name = "Eric Peng" }]
-keywords = ["pyqt5", "qt", "widgets", "gui", "desktop", "fluent"]
+keywords = ["pyqt5", "qt", "widgets", "gui", "desktop", "industrial", "hmi", "scada"]
 license = { text = "GPL-3.0-or-later" }
 classifiers = [
     "Development Status :: 3 - Alpha",

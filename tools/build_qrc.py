@@ -24,9 +24,10 @@ PREFIX = 'pulseui'
 QRC = os.path.join(DST, 'pulseui.qrc')
 RESOURCE = os.path.join(ROOT, 'pulseui', '_rc', 'resource.py')
 
+# qss 里的资源路径在源目录里还带着老的 images/ 前缀，拷到 assets/qss 时统一改到 icons/
 QSS_URL_FIX = [
-    (':/qfluentwidgets/images/table_view/', ':/pulseui/icons/table_view/'),
-    (':/qfluentwidgets/images/tree_view/', ':/pulseui/icons/tree_view/'),
+    (':/pulseui/images/table_view/', ':/pulseui/icons/table_view/'),
+    (':/pulseui/images/tree_view/', ':/pulseui/icons/tree_view/'),
 ]
 
 

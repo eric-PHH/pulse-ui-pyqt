@@ -45,7 +45,7 @@ pulseui/
 ## 二·附、资源与图标
 
 图标不再来自上游那套位图，全部是自绘的单色描边 SVG（24×24 网格、2px 等宽描边、圆头线帽，
-用斜切角与方框轮廓与 Fluent 的圆润实心风格区分开）。生成脚本 `tools/build_icons.py`，
+用斜切角与方框轮廓拉开辨识度，不用圆润实心的造型）。生成脚本 `tools/build_icons.py`，
 装配与编译脚本 `tools/build_qrc.py`。其中 20 个是工业控制语义（`Motor`、`Valve`、`Pump`、
 `Fan`、`Conveyor`、`RobotArm`、`Plc`、`Sensor`、`Thermometer`、`Gauge`、`Flow`、`Tank`、
 `Barcode`、`Rfid`、`Cylinder`、`Bearing`、`Inverter`、`Servo`、`EStop`、`Antenna`），

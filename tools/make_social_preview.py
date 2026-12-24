@@ -80,7 +80,7 @@ def main():
     painter.setFont(font(16))
     painter.setPen(QColor('#c9ccd1'))
     painter.drawText(QRectF(x, 188, 460, 30), Qt.AlignLeft | Qt.AlignVCenter,
-                     'Fluent 风格工业界面控件 · 深浅双主题')
+                     '现代扁平风格工业界面控件 · 深浅双主题')
 
     bullets = [
         '6 个工业控件：状态灯、三色灯塔、指针表',
