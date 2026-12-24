@@ -13,9 +13,10 @@ from PyQt5.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel,
                              QTreeWidget, QTreeWidgetItem, QTableWidget,
                              QTableWidgetItem, QVBoxLayout, QWidget)
 
-from pulseui import (PulseIcon, setTheme, Theme, PrimaryPushButton, PushButton,
+from pulseui import (PulseIcon, TableWidget as ui_table, TreeWidget as ui_tree, setTheme, Theme, PrimaryPushButton, PushButton,
                      ToolButton, TransparentToolButton, CheckBox, ComboBox,
                      SpinBox, DoubleSpinBox, SwitchButton, LineEdit, Slider,
+                     isDarkTheme,
                      InfoBar, InfoBarPosition, ProgressBar, RadioButton,
                      PrimaryDropDownPushButton, TableView, TreeView,
                      SegmentedWidget, SearchLineEdit, PulseWidget)
@@ -24,7 +25,7 @@ from pulseui import (PulseIcon, setTheme, Theme, PrimaryPushButton, PushButton,
 def build():
     w = PulseWidget()
     w.setWindowTitle('pulseui icon set')
-    w.resize(760, 760)
+    w.resize(760, 596)
     body = QWidget()
     out = QVBoxLayout(w)
     out.setContentsMargins(24, 24, 24, 24)
@@ -91,7 +92,10 @@ def build():
     seg.addItem('c', '报表', icon=PulseIcon.DOCUMENT)
     out.addWidget(seg)
 
-    table = QTableWidget(3, 3)
+    table = ui_table()
+    table.setRowCount(3)
+    table.setColumnCount(3)
+    table.setFixedHeight(150)
     table.setHorizontalHeaderLabels(['时间', '幅值', '判定'])
     for r in range(3):
         for c in range(3):
@@ -99,7 +103,9 @@ def build():
     table.setSortingEnabled(True)
     out.addWidget(table)
 
-    tree = QTreeWidget()
+    tree = ui_tree()
+    tree.setFixedHeight(190)
+    tree.setColumnWidth(0, 200)
     tree.setHeaderLabels(['节点', '值'])
     root = QTreeWidgetItem(tree, ['产线 A'])
     QTreeWidgetItem(root, ['工位 1', 'OK'])
@@ -134,7 +140,9 @@ def grab(w, path):
         QApplication.processEvents()
         QThread.msleep(15)
     img = QImage(w.size(), QImage.Format_ARGB32)
-    img.fill(QColor(0, 0, 0, 0))
+    # PulseWidget 的底色是交给 Windows 的 Mica 画的，离屏是透明的，
+    # 这里自己垫一层主题底色，否则截图会是白底白字
+    img.fill(QColor('#1c1c1c') if isDarkTheme() else QColor('#f4f4f4'))
     w.render(img)
     img.save(path)
     print(path)
