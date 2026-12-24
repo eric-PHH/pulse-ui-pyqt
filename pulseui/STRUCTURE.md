@@ -125,17 +125,42 @@ from pulseui.widgets.nav import NavigationInterface      # 按功能取
 from pulseui.window.frameless import FramelessWindow     # 无边框窗口
 ```
 
-## 五、验证结果（Windows + PyQt5 5.15.11 + Python 3.10）
+## 五、工业控件（`widgets/industrial/`）
+
+老实现在 `widgets/` 下没有工业件，这一组是新增的，和样式表无关，全部 QPainter 自绘：
+
+```
+widgets/industrial/
+├─ base.py         语义色与绘图工具、LampState 枚举、IndustrialWidget 基类
+├─ status_lamp.py  StatusLamp    圆灯 + 文字 + 呼吸闪烁
+├─ signal_tower.py SignalTower   三色灯塔 + 底座 + 蜂鸣器
+├─ dial_gauge.py   DialGauge     240° 指针表
+├─ tank_gauge.py   TankGauge     竖直液位柱
+├─ bar_meter.py    BarMeter      横向棒条
+└─ trend_chart.py  TrendChart    多通道实时曲线
+```
+
+- 颜色统一从 `base.py` 取：`textColor / subTextColor / trackColor / borderColor /
+  gridColor / surfaceColor / accentColor`，语义色 `STATE_COLORS` 与信息条一致，
+  所以浅色/深色切换不用各写一套。
+- `IndustrialWidget` 只做两件事：`sizeHint` 归一与 `themeChanged` 时自动 `update()`，
+  子类专注 `paintEvent`。
+- **注意**：PyQt5 在 `paintEvent` 里遇到未捕获的 Python 异常会直接 abort 进程
+  （退出码 `-1073740791`），没有 traceback。新增或修改自绘控件后，务必跑
+  `tools/smoke_test_pulseui.py`（会对 6 个工业控件 × 2 主题各渲染一次）而不是只看 import。
+
+## 六、验证结果（Windows + PyQt5 5.15.11 + Python 3.10）
 
 - `compileall`：全库通过，无语法错误；
-- `import pulseui`：通过，顶层导出 318 个公开符号；
+- `import pulseui`：通过，顶层导出 331 个公开符号（含 6 个工业控件与 `LampState`）；
 - 与改造前对比：老库 263 个公开类，新库 282 个——**无任何功能类丢失**；
   多出来的 14 个是 `Acrylic*` 和 `Media*`（老库没在顶层导出，现在补上了），
   少的几个是 `Enum / Path / QColor / QObject / pyqtSignal`
   （老库 star import 泄漏出来的第三方名字，现在不再泄漏）；
-- 冒烟测试：43 个代表性控件全部构造、显示、刷新通过（offscreen）。
+- 冒烟测试：43 个代表性控件全部构造、显示、刷新通过（offscreen）；
+- 工业控件：6 个 × 浅/深两主题共 12 次真渲染通过（`tools/render_industrial.py` 出对照图）。
 
-## 六、后续待办
+## 七、后续待办
 
 1. **别名清理**：`FIF` 之类历史别名已全量替换为 `PulseIcon`（14 个文件）。
 2. **类名与样式**：`ThemeColor` 色板、部分类名这一层还没动，属于下一阶段。

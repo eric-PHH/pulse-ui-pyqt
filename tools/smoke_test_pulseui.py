@@ -59,6 +59,17 @@ CASES = [
     ('TeachingTip', lambda: ui.TeachingTipView('标题', '正文', ui.PulseIcon.INFO, None, True, ui.TeachingTipTailPosition.BOTTOM)),
 ]
 
+# 工业控件：paintEvent 里抛异常会被 PyQt5 直接 abort（无 traceback），
+# 光靠 import / 实例化发现不了，所以下面每个都要真渲染一次。
+INDUSTRIAL = [
+    ('StatusLamp', lambda: ui.StatusLamp('主轴', ui.LampState.RUN), (120, 30)),
+    ('SignalTower', lambda: ui.SignalTower(red=True, green=True), (40, 150)),
+    ('DialGauge', lambda: ui.DialGauge('扭矩', unit='N·m', minimum=0, maximum=120), (180, 190)),
+    ('TankGauge', lambda: ui.TankGauge('料位', minimum=0, maximum=500, unit='kg'), (100, 210)),
+    ('BarMeter', lambda: ui.BarMeter('负载', minimum=0, maximum=100, unit='%'), (260, 30)),
+    ('TrendChart', lambda: ui.TrendChart(channels=['A', 'B']), (420, 200)),
+]
+
 win = QWidget()
 layout = QVBoxLayout(win)
 ok, fail = [], []
@@ -76,9 +87,33 @@ win.resize(600, 900)
 win.show()
 app.processEvents()
 
+# 工业控件：逐个人工渲染，触发一次完整 paintEvent
+from PyQt5.QtGui import QPixmap
+from pulseui import Theme, setTheme
+
+industrial_ok, industrial_fail = [], []
+for theme in (Theme.LIGHT, Theme.DARK):
+    setTheme(theme)
+    for name, factory, size in INDUSTRIAL:
+        try:
+            w = factory()
+            w.resize(*size)
+            pix = QPixmap(w.size())
+            w.render(pix)
+            industrial_ok.append('%s/%s' % (name, theme))
+        except Exception as e:      # 一般走不到，paintEvent 异常会直接 abort
+            industrial_fail.append((name, theme, '%s: %s' % (type(e).__name__, e)))
+setTheme(Theme.LIGHT)
+
 print('通过 %d / %d' % (len(ok), len(CASES)))
+print('工业控件渲染 %d / %d' % (len(industrial_ok), len(INDUSTRIAL) * 2))
 if fail:
     print('失败:')
     for n, e in fail:
         print('  -', n, '->', e)
+if industrial_fail:
+    print('工业控件失败:')
+    for n, t, e in industrial_fail:
+        print('  -', n, t, '->', e)
+if fail or industrial_fail:
     sys.exit(1)

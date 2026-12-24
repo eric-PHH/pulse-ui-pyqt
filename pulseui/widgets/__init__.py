@@ -81,3 +81,6 @@ from .datetime.time_picker import TimePicker, AMTimePicker
 from .media.media_play_bar import MediaPlayBarButton, SimpleMediaPlayBar, StandardMediaPlayBar
 from .media.media_player import MediaPlayer, MediaPlayerBase
 from .media.video_widget import VideoWidget
+from .industrial import (LampState, IndustrialWidget, stateColor, STATE_COLORS, STATE_LABELS,
+                         StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
+                         CHANNEL_COLORS)

@@ -1,6 +1,6 @@
 # Pulse UI (PyQt5)
 
-一套自绘的 Fluent 风格 PyQt5 控件库：119 个源模块、43 个代表控件可稳定构造函数化，
+一套自绘的 Fluent 风格 PyQt5 控件库：120 余个源模块、6 个工业控件、43 个代表控件可稳定构造函数化，
 图标全部是自绘单色 SVG，样式表也在仓库里可改。
 
 > A self-drawn Fluent-style widget library for PyQt5. All 413 icons and every qss
@@ -72,6 +72,51 @@ from pulseui.window.frameless import FramelessWindow
 from pulseui.icons.icon import PulseIcon, recolorSvg
 ```
 
+## 工业控件
+
+工位看板、设备面板这类界面要的是"一眼看清状态"，所以加了 6 个纯自绘的工业件，
+全部跟随浅色/深色主题、不新增依赖和资源文件：
+
+![industrial light](tools/industrial_light.png)
+
+深色主题：
+
+![industrial dark](tools/industrial_dark.png)
+
+| 控件 | 用途 | 主要接口 |
+| --- | --- | --- |
+| `StatusLamp` | 圆灯 + 状态文字，可呼吸闪烁 | `setState(LampState.RUN)`、`setText()`、`setBlinking(True)` |
+| `SignalTower` | 三色灯塔（红/黄/绿）+ 底座 + 蜂鸣器弧线 | `setLights(red, amber, green)`、`setBuzzer(True)` |
+| `DialGauge` | 240° 指针表，带阈值色带与补间 | `setValue()`、`setThresholds([(0,80,'#1f7a3d'), …])` |
+| `TankGauge` | 竖直液位柱，越限转告警色 | `setValue()`、`setLowLimit()`、`setHighLimit()` |
+| `BarMeter` | 横向棒条 + 峰值记忆 + 阈值线 | `setValue()`、`setPeak()`、`setThreshold()` |
+| `TrendChart` | 多通道实时滚动曲线，Y 轴自适应 | `append(v, channel=0)`、`appendMany(v1, v2)` |
+
+```python
+from pulseui import StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart
+from pulseui import LampState, STATE_COLORS
+
+lamp = StatusLamp('主轴', LampState.RUN)
+tower = SignalTower(red=False, amber=True, green=False, buzzer=True)
+gauge = DialGauge('主轴扭矩', minimum=0, maximum=120, unit='N·m')
+gauge.setThresholds([(0, 80, '#1f7a3d'), (80, 105, '#a35d00'), (105, 120, '#b02a1f')])
+gauge.setValue(72.5)
+
+tank = TankGauge('料仓 A', minimum=0, maximum=500, unit='kg')
+tank.setHighLimit(450)
+tank.setValue(320)
+
+bar = BarMeter('负载', minimum=0, maximum=100, unit='%')
+bar.setThreshold(85)
+bar.setValue(63)
+
+trend = TrendChart(channels=['主轴振动', '进给电流'], timeWindow=8.0)
+trend.appendMany(52.0, 48.0)          # 每来一批数据调一次
+```
+
+状态枚举跟着信息条用同一套语义色：`LampState.OFF / IDLE / RUN / OK / WARNING / ERROR`，
+取色函数是 `stateColor('error')`，需要单独配色时改 `STATE_COLORS`。
+
 ## 图标
 
 图标是 24×24 网格、2px 等宽描边、圆头线帽的单色 SVG，`black` / `white` 两套随主题切换：
@@ -118,6 +163,7 @@ pulseui/
 │  ├─ nav/         导航栏、导航面板、分段控件
 │  ├─ settings/    设置卡片
 │  ├─ datetime/    日历、时间选择
+│  ├─ industrial/  状态灯、信号灯塔、指针表、液位、棒条、实时曲线
 │  └─ media/       音频、视频、播放器
 ├─ window/      主窗口、堆叠窗口、无边框窗口
 └─ _rc/         编译后的资源包
@@ -130,11 +176,12 @@ tools/          图标生成、资源编译、结构迁移、冒烟测试脚本
 ## 验证
 
 ```bash
-python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示/刷新
+python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 6 个工业控件 × 2 主题的真渲染
 python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
+python tools/render_industrial.py      # 出工业控件浅色/深色对照图
 ```
 
-当前状态：`compileall` 通过、`import pulseui` 导出 318 个符号、冒烟 43/43 通过。
+当前状态：`compileall` 通过、`import pulseui` 导出 331 个符号、冒烟 43/43 通过、工业控件 12/12 渲染通过。
 
 ## 许可证
 
