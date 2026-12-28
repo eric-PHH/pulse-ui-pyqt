@@ -62,9 +62,15 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 - 语义色、圆角、间距、字号、动效统一收敛到 **`pulse-widgets/src/pulsewidgets/theme/tokens.json`**
   （pulsewidgets 运行时直接读它；pulseui 侧以 `theme/color.py`、`qss/` 与 `docs/api_snapshot.json` 对齐）。
 - **已完全一致**：`success` / `warning` / `error` 与 pulseui `PulseSystemColor` 的三组值逐字节相同。
-- **唯一已知差异**：`accent` 默认值 —— pulseui `qconfig.themeColor = "#009FAA"`，pulsewidgets
-  `tokens.json` 为 `#0078D4`。两者都支持运行时改色（`setThemeColor` / `set_accent`）。
-  若要统一，只改 `tokens.json` 一处并重出截图；在此之前以各自默认为准，文档不假装一致。
+- **accent 已统一（2026-12-28 起）**：pulseui `qconfig.themeColor` 的 `#009FAA`（light）/ `#29F1FF`（dark）
+  与 pulsewidgets `tokens.json` 同值；hover / pressed 也按 pulseui 那一套 HSV 派生
+  （`#00B7C3` / `#008A94`，`#4FF3FF` / `#24D2DE`），`series[0]` 跟着 accent 走。
+  于是两库默认观感一致，平替连颜色都不用改。
+  例外是 `system_accent()`：它读的是操作系统真实 accent（Windows 上可能是 `#0078D4`），
+  与库默认色无关，`follow_system_accent()` 仍会按设计覆盖默认。
+  再改一次色的做法：只动 `pulsewidgets/theme/tokens.json` 一处 → 跑 `tests/test_token_spec.py`
+  → 重出 `docs/images`；pulseui 侧对应动 `qconfig.themeColor` 与
+  `theme/style_sheet.py` 的 `ThemeColor.PRIMARY`，两边都要重出图。
 
 ## 5. 法律边界（不可越线）
 
