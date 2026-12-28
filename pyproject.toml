@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pulse-ui-pyqt"
-version = "0.3.1"
+version = "0.3.2"
 description = "Pulse UI - a self-drawn, modern flat-style widget library for PyQt5, with industrial controls"
 readme = "README.md"
 requires-python = ">=3.8"

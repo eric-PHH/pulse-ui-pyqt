@@ -12,6 +12,25 @@
 - 作者：Eric Peng
 - 依赖：Python ≥ 3.8、PyQt5 ≥ 5.15
 
+## 与 PySide6 / MIT 版的关系
+
+同一套命名与视觉有两个实现，换库只换包名：
+
+| | 本库 | 姊妹库 |
+| --- | --- | --- |
+| 包名 | `pulseui`（`pulse-ui-pyqt`） | `pulsewidgets`（`pulse-widgets`） |
+| Qt 绑定 | PyQt5 | PySide6 |
+| 许可证 | GPL-3.0-or-later | MIT |
+| 定位 | **命名与 API 基准**（已发布、被现役工程引用） | 平替：闭源项目优先选它 |
+
+```python
+from pulseui import PushButton, PrimaryPushButton, SwitchButton, setTheme, themeColor
+from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, themeColor
+```
+
+命名规则、平替定义、视觉基准与法律边界：**[docs/naming.md](docs/naming.md)**。
+公开面快照 [docs/api_snapshot.json](docs/api_snapshot.json) 由 `python tools/export_api_snapshot.py --check` 校验。
+
 ## 工业界面示例
 
 `examples/` 里有四个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：

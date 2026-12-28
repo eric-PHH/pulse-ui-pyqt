@@ -13,6 +13,11 @@ _EXPORTS = {
     'PulseWidgetTitleBar': '.main_window',
     'PulseTitleBarButton': '.main_window',
     'SplashScreen': '.splash_screen',
+    # Re-exported so the flat `from pulseui import FramelessMainWindow` spelling
+    # matches the MIT/PySide6 sibling (see docs/naming.md).
+    'FramelessWindow': '.frameless',
+    'FramelessMainWindow': '.frameless',
+    'FramelessDialog': '.frameless',
 }
 
 __all__ = list(_EXPORTS)
