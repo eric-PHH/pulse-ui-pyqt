@@ -10,6 +10,7 @@
 | ![](screenshots/03_tank_farm.png) | [`03_tank_farm.py`](03_tank_farm.py) | 罐区监控：6 个液位柱、泵阀状态、进出料流量 | 深色 |
 | ![](screenshots/04_vibration_monitor.png) | [`04_vibration_monitor.py`](04_vibration_monitor.py) | 异音检测工位：判定灯、主频表、三段能量、记录列表 | 浅色 |
 | ![](screenshots/05_pulse_dashboard.png) | [`05_pulse_dashboard.py`](05_pulse_dashboard.py) | 声学采集工位：Pulse 标记、进度/心跳环、触发脉冲串、判定板 | 浅色 |
+| ![](screenshots/06_signal_bench.png) | [`06_signal_bench.py`](06_signal_bench.py) | 信号台：八种波形（正弦/方波/三角/锯齿/脉冲/心电/扫频/噪声）+ 触发串 | 浅色 |
 
 ## 跑起来
 
@@ -32,7 +33,7 @@ python tools/render_demos.py
 
 ## `demo_kit.py`
 
-五个 demo 共用的几个小工具：`DemoWindow`（刷主题底色）、`card()`（统一圆角卡片）、
+六个 demo 共用的几个小工具：`DemoWindow`（刷主题底色）、`card()`（统一圆角卡片）、
 `kpi()`、`line()`、`grab()`（离屏截图）。它不是控件库的一部分，只服务 examples。
 
 关于 `DemoWindow`：`pulseui` 的窗口背景默认交给 Windows 的 Mica/亚克力去画，

@@ -24,6 +24,7 @@ DEMOS = [
     ('03_tank_farm', 'TankFarm', 'dark'),
     ('04_vibration_monitor', 'VibrationMonitor', 'light'),
     ('05_pulse_dashboard', 'PulseDashboard', 'light'),
+    ('06_signal_bench', 'SignalBench', 'light'),
 ]
 
 

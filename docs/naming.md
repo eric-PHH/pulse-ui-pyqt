@@ -4,8 +4,8 @@
 **pulsewidgets**（PySide6 / MIT，仓库 `pulse-widgets`）共同的规范。两库由同一位作者维护，
 对外承诺"换库只换包名"，所以名字、签名与视觉必须同源，代码必须各自独立。
 
-当前对齐锚：**pulseui 0.3.2** ↔ `docs/api_snapshot.json`（321 个根名字，其中 291 个类、
-21 个模块级函数、7 个其它名，含 `theme` / `resource` 两个保留名）。
+当前对齐锚：**pulseui 0.3.2** ↔ `docs/api_snapshot.json`（334 个根名字，含 `theme` /
+`resource` 两个保留名）。
 
 ---
 

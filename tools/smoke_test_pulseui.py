@@ -76,6 +76,10 @@ INDUSTRIAL = [
     ('PulseBeacon', lambda: ui.PulseBeacon('采集站 01', 'run'), (170, 44)),
     ('PulseTrain', lambda: ui.PulseTrain(period=0.4, duty=0.35), (320, 96)),
     ('PulseMark', lambda: ui.PulseMark('pulse', size=22, tagline='Pulse Widgets'), (260, 70)),
+    ('WaveScope SIN', lambda: ui.WaveScope(kind='sin', frequency=3.0), (240, 130)),
+    ('WaveScope PULSE', lambda: ui.WaveScope(kind='pulse', frequency=2.0, duty=0.12), (240, 130)),
+    ('WaveScope ECG', lambda: ui.WaveScope(kind='ecg', frequency=1.2), (240, 130)),
+    ('WaveScope NOISE', lambda: ui.WaveScope(kind='noise', frequency=8.0), (240, 130)),
 ]
 
 win = QWidget()

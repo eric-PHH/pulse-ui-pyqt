@@ -2,7 +2,7 @@
 
 ![social preview](docs/social_preview.png)
 
-一套自绘的现代扁平风格 PyQt5 控件库：120 余个源模块、10 个工业控件 + 4 个 Pulse 母题控件、43 个代表控件可稳定构造函数化，
+一套自绘的现代扁平风格 PyQt5 控件库：120 余个源模块、10 个工业控件 + 4 个 Pulse 母题控件 + 1 个波形控件、44 个代表控件可稳定构造函数化，
 图标全部是自绘单色 SVG，样式表也在仓库里可改。
 
 > A self-drawn, modern flat-style widget library for PyQt5. All 413 icons and every
@@ -33,14 +33,14 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 
 ## 工业界面示例
 
-`examples/` 里有五个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
+`examples/` 里有六个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
 
 | | |
 | --- | --- |
 | ![](examples/screenshots/01_line_monitor.png) | ![](examples/screenshots/02_machine_panel.png) |
 | **生产线总览**（深色）<br>工位状态灯、安灯灯塔、KPI、趋势与工艺棒条 | **单机设备面板**（浅色）<br>三块指针表、四条棒条、双通道曲线 |
 | ![](examples/screenshots/03_tank_farm.png) | ![](examples/screenshots/04_vibration_monitor.png) |
-| ![](examples/screenshots/05_pulse_dashboard.png) | |
+| ![](examples/screenshots/05_pulse_dashboard.png) | ![](examples/screenshots/06_signal_bench.png) |
 | **罐区监控**（深色）<br>6 个液位柱、泵阀状态、进出料流量 | **异音检测工位**（浅色）<br>判定灯、主频表、三段能量、记录列表 |
 
 ```bash
@@ -116,7 +116,7 @@ from pulseui.icons.icon import PulseIcon, recolorSvg
 ## 工业控件
 
 工位看板、设备面板这类界面要的是"一眼看清状态"，所以加了 10 个纯自绘的工业件，
-加上把库名做成视觉母题的 4 个 Pulse 控件，
+加上把库名做成视觉母题的 4 个 Pulse 控件和一个专门画信号的 `WaveScope`，
 全部跟随浅色/深色主题、不新增依赖和资源文件：
 
 ![industrial light](tools/industrial_light.png)
@@ -130,6 +130,12 @@ Pulse 母题（脉动环 / 信标 / 触发脉冲串 / 品牌标记，把库名�
 ![pulse light](tools/pulse_light.png)
 
 ![pulse dark](tools/pulse_dark.png)
+
+波形控件 `WaveScope`（正弦 / 方波 / 三角 / 锯齿 / 脉冲 / 心电 / 扫频 / 噪声，一屏八种）：
+
+![wave light](tools/wave_light.png)
+
+![wave dark](tools/wave_dark.png)
 
 | 控件 | 用途 | 主要接口 |
 | --- | --- | --- |
@@ -147,6 +153,7 @@ Pulse 母题（脉动环 / 信标 / 触发脉冲串 / 品牌标记，把库名�
 | `PulseBeacon` | 状态信标：状态色波纹按周期外扩 | `setState('run')`、`setPeriod(1600)` |
 | `PulseTrain` | 触发脉冲串：周期 / 占空 / 触发打点，右侧永远是"现在" | `trigger()`、`setPeriod(0.4)`、`setDuty(0.35)` |
 | `PulseMark` | Pulse 品牌标记：ECG 波形 + 字标 + 标语 | `PulseMark('pulse', size=24, tagline='…')` |
+| `WaveScope` | 迷你波形示波器：正弦 / 方波 / 三角 / 锯齿 / 脉冲 / 心电 / 扫频 / 噪声 | `WaveScope(kind='sin', frequency=3.0)`、`setKind()`、`setDuty()`、`setAnimated(True)` |
 
 ```python
 from pulseui import (StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
@@ -241,7 +248,7 @@ pulseui/
 ├─ window/      主窗口、堆叠窗口、无边框窗口
 └─ _rc/         编译后的资源包
 assets/         qrc 与图标、样式表、图片、翻译源
-examples/       5 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
+examples/       6 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
 docs/           README 顶图 / GitHub 社交预览图
 tools/          图标生成、资源编译、结构迁移、冒烟测试、demo 截图脚本
 ```
@@ -251,15 +258,15 @@ tools/          图标生成、资源编译、结构迁移、冒烟测试、demo
 ## 验证
 
 ```bash
-python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 14 个工业 / Pulse 控件 × 2 主题的真渲染
+python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 18 个工业 / Pulse / 波形控件 × 2 主题的真渲染
 python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
 python tools/render_industrial.py      # 出工业控件浅色/深色对照图
 python tools/smoke_test_demos.py       # 4 个示例 demo：建窗、跑 20 次心跳、真渲染
-python tools/render_demos.py           # 重出 examples/screenshots 里的五张图
+python tools/render_demos.py           # 重出 examples/screenshots 里的六张图
 python tools/make_social_preview.py    # 重出 docs/social_preview.png
 ```
 
-当前状态：`compileall` 通过、`import pulseui` 导出 346 个符号、冒烟 43/43 通过、工业 / Pulse 控件 28/28 渲染通过。
+当前状态：`compileall` 通过、`import pulseui` 导出 334 个符号、冒烟 43/43 通过、工业 / Pulse / 波形控件 36/36 渲染通过。
 
 ## 许可证
 

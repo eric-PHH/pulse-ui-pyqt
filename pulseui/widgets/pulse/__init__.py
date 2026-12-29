@@ -4,6 +4,7 @@ from .ring import PulseRing
 from .beacon import PulseBeacon
 from .train import PulseTrain
 from .mark import PulseMark, pulse_envelope
+from .scope import WaveScope, sampleWave
 
 __all__ = [
     'PulseRing',
@@ -11,4 +12,6 @@ __all__ = [
     'PulseTrain',
     'PulseMark',
     'pulse_envelope',
+    'WaveScope',
+    'sampleWave',
 ]
