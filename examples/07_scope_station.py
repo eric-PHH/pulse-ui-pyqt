@@ -57,7 +57,8 @@ class ScopeStation(DemoWindow):
         row1.setSpacing(14)
 
         dual_card, dual_layout = card('双通道对拍', 'CH1 正弦 · CH2 脉冲 10%')
-        self.dual = WaveScope(kind='sin', frequency=2.5, amplitude=1.0, channels=2)
+        self.dual = WaveScope(kind='sin', frequency=2.5, amplitude=1.0, channels=2,
+                            timeBase=0.02, triggerLevel=0.45)
         self.dual.setChannel(1, kind='pulse', frequency=2.5, duty=0.10, amplitude=0.75)
         self.dual.setMinimumHeight(230)
         dual_layout.addWidget(self.dual)
@@ -81,7 +82,7 @@ class ScopeStation(DemoWindow):
         row2.setSpacing(14)
 
         quad_card, quad_layout = card('四路叠加', '正弦 / 方波 / 三角 / 脉冲 12%')
-        self.quad = WaveScope(kind='sin', frequency=3.0, channels=4)
+        self.quad = WaveScope(kind='sin', frequency=3.0, channels=4, timeBase=0.01)
         self.quad.setChannel(1, kind='square', frequency=3.0, duty=0.5, amplitude=0.70)
         self.quad.setChannel(2, kind='tri', frequency=3.0, amplitude=0.45)
         self.quad.setChannel(3, kind='pulse', frequency=3.0, duty=0.12, amplitude=0.85)

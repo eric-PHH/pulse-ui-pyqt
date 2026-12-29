@@ -26,6 +26,7 @@ DEMOS = [
     ('05_pulse_dashboard', 'PulseDashboard', 'light'),
     ('06_signal_bench', 'SignalBench', 'light'),
     ('07_scope_station', 'ScopeStation', 'light'),
+    ('08_trigger_capture', 'TriggerCapture', 'light'),
 ]
 
 

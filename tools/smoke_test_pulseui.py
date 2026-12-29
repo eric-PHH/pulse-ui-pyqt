@@ -82,7 +82,25 @@ INDUSTRIAL = [
     ('WaveScope NOISE', lambda: ui.WaveScope(kind='noise', frequency=8.0), (240, 130)),
     ('WaveScope DUAL', lambda: _dualScope(), (360, 170)),
     ('WaveScope QUAD', lambda: _quadScope(), (360, 170)),
+    ('WaveScope TRIG', lambda: _triggerScope(), (360, 200)),
 ]
+
+
+def _triggerScope():
+    scope = ui.WaveScope(kind='sin', frequency=2.0, timeBase=0.01, triggerLevel=0.45)
+    assert scope.triggerLevel() == 0.45
+    assert scope.timeBaseText() == '10 ms/格'
+    scope.setTriggerEdge('fall')
+    assert scope.triggerEdge() == 'fall'
+    scope.setTimeBase(0.002)
+    assert scope.timeBaseText() == '2 ms/格'
+    scope.setTimeBase(0.2)
+    assert scope.timeBaseText() == '0.20 s/格'
+    scope.setRunning(False)
+    assert scope.isRunning() is False
+    scope.single()
+    scope.setRunning(True)
+    return scope
 
 
 def _dualScope():
