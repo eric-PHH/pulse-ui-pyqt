@@ -72,6 +72,10 @@ INDUSTRIAL = [
     ('SpectrumBars', lambda: ui.SpectrumBars(), (280, 190)),
     ('VerdictPanel', lambda: ui.VerdictPanel('外观检测'), (220, 140)),
     ('CycleTimer', lambda: ui.CycleTimer('单件节拍', target=12.0), (220, 110)),
+    ('PulseRing', lambda: ui.PulseRing(62, 0, 100, unit='%', text='采集进度'), (150, 150)),
+    ('PulseBeacon', lambda: ui.PulseBeacon('采集站 01', 'run'), (170, 44)),
+    ('PulseTrain', lambda: ui.PulseTrain(period=0.4, duty=0.35), (320, 96)),
+    ('PulseMark', lambda: ui.PulseMark('pulse', size=22, tagline='Pulse Widgets'), (260, 70)),
 ]
 
 win = QWidget()

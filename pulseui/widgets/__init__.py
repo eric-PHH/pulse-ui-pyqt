@@ -85,3 +85,4 @@ from .industrial import (LampState, IndustrialWidget, stateColor, STATE_COLORS, 
                          StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
                          CHANNEL_COLORS, LevelMeter, DEFAULT_ZONES, SpectrumBars, DEFAULT_BANDS,
                          VerdictPanel, CycleTimer)
+from .pulse import PulseBeacon, PulseMark, PulseRing, PulseTrain, pulse_envelope
