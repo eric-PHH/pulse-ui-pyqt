@@ -33,13 +33,14 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 
 ## 工业界面示例
 
-`examples/` 里有四个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
+`examples/` 里有五个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
 
 | | |
 | --- | --- |
 | ![](examples/screenshots/01_line_monitor.png) | ![](examples/screenshots/02_machine_panel.png) |
 | **生产线总览**（深色）<br>工位状态灯、安灯灯塔、KPI、趋势与工艺棒条 | **单机设备面板**（浅色）<br>三块指针表、四条棒条、双通道曲线 |
 | ![](examples/screenshots/03_tank_farm.png) | ![](examples/screenshots/04_vibration_monitor.png) |
+| ![](examples/screenshots/05_pulse_dashboard.png) | |
 | **罐区监控**（深色）<br>6 个液位柱、泵阀状态、进出料流量 | **异音检测工位**（浅色）<br>判定灯、主频表、三段能量、记录列表 |
 
 ```bash
@@ -240,7 +241,7 @@ pulseui/
 ├─ window/      主窗口、堆叠窗口、无边框窗口
 └─ _rc/         编译后的资源包
 assets/         qrc 与图标、样式表、图片、翻译源
-examples/       4 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
+examples/       5 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
 docs/           README 顶图 / GitHub 社交预览图
 tools/          图标生成、资源编译、结构迁移、冒烟测试、demo 截图脚本
 ```
@@ -254,7 +255,7 @@ python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 1
 python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
 python tools/render_industrial.py      # 出工业控件浅色/深色对照图
 python tools/smoke_test_demos.py       # 4 个示例 demo：建窗、跑 20 次心跳、真渲染
-python tools/render_demos.py           # 重出 examples/screenshots 里的四张图
+python tools/render_demos.py           # 重出 examples/screenshots 里的五张图
 python tools/make_social_preview.py    # 重出 docs/social_preview.png
 ```
 

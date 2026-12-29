@@ -23,6 +23,7 @@ DEMOS = [
     ('02_machine_panel', 'MachinePanel', 'light', '02_machine_panel.png'),
     ('03_tank_farm', 'TankFarm', 'dark', '03_tank_farm.png'),
     ('04_vibration_monitor', 'VibrationMonitor', 'light', '04_vibration_monitor.png'),
+    ('05_pulse_dashboard', 'PulseDashboard', 'light', '05_pulse_dashboard.png'),
 ]
 
 OUT = os.path.join(ROOT, 'examples', 'screenshots')
