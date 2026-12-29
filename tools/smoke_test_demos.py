@@ -27,6 +27,7 @@ DEMOS = [
     ('06_signal_bench', 'SignalBench', 'light'),
     ('07_scope_station', 'ScopeStation', 'light'),
     ('08_trigger_capture', 'TriggerCapture', 'light'),
+    ('09_host_shell', 'HostShellDemo', 'light'),
 ]
 
 
@@ -64,3 +65,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

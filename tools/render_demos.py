@@ -27,6 +27,7 @@ DEMOS = [
     ('06_signal_bench', 'SignalBench', 'light', '06_signal_bench.png'),
     ('07_scope_station', 'ScopeStation', 'light', '07_scope_station.png'),
     ('08_trigger_capture', 'TriggerCapture', 'light', '08_trigger_capture.png'),
+    ('09_host_shell', 'HostShellDemo', 'light', '09_host_shell.png'),
 ]
 
 OUT = os.path.join(ROOT, 'examples', 'screenshots')
@@ -53,3 +54,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

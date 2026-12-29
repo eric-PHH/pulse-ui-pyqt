@@ -18,3 +18,11 @@ from .icons import *
 from .anim import *
 from .widgets import *
 from .window import *
+from .scaffold import (EXAMPLE as BLUEPRINT_EXAMPLE)
+from .scaffold import (WIDGETS as BLUEPRINT_WIDGETS)
+from .scaffold import (HostShell, PanelShell, ShellFooter, ShellHeader)
+from .scaffold import (build as buildFromBlueprint)
+from .scaffold import (exportPython as exportBlueprintPython)
+from .scaffold import (populate as populateBlueprint)
+from .scaffold import (schema as blueprintSchema)
+from .scaffold import (widgetSpecs as blueprintWidgetSpecs)

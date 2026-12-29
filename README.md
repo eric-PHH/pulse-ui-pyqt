@@ -33,7 +33,7 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 
 ## 工业界面示例
 
-`examples/` 里有八个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
+`examples/` 里有九个能直接跑的工业界面，全部只用本库的控件 + 普通布局，没有第三方组件：
 
 | | |
 | --- | --- |
@@ -45,15 +45,44 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 | **声学采集工位**（浅色）<br>Pulse 母题：进度环、采集站信标、触发串、判定与节拍 | **信号台**（浅色）<br>八种波形一屏对照 + 触发串 + 占空比 12% / 50% 对照 |
 | ![](examples/screenshots/07_scope_station.png) | ![](examples/screenshots/08_trigger_capture.png) |
 | **工业示波器工位**（浅色）<br>双通道对拍、四路叠加、Vpp / RMS 读数 | **触发捕获**（浅色）<br>T 0.45 触发线、10 ms/格标尺、RUN / STOP、三种电平对照 |
+| ![](examples/screenshots/09_host_shell.png) | |
+| **上位机主窗体骨架**（浅色）<br>`HostShell` 四页导航 + 页头命令条 + 状态条，整窗由一份蓝图搭出来 | |
 
 ```bash
 python examples/01_line_monitor.py        # 直接跑，会自己找仓库里的 pulseui
 python examples/08_trigger_capture.py     # 触发线、标尺、RUN / STOP
-python tools/render_demos.py              # 重新生成上面八张图
+python examples/09_host_shell.py          # 主窗体骨架 + 蓝图
+python tools/render_demos.py              # 重新生成上面九张图
 ```
 
 每个 demo 都配了同名 `.md`，讲清界面分区、每个控件用在哪、怎么换成自己的 PLC / MES 读数：
 [examples/README.md](examples/README.md)
+
+## 主窗体骨架与蓝图
+
+控件解决"单个部件长什么样"，骨架解决"整块界面怎么搭"。三个入口都吃同一份 JSON 蓝图：
+
+```python
+from pulseui import HostShell, PanelShell, PulseIcon, buildFromBlueprint, exportBlueprintPython
+
+host = HostShell('声学检测上位机', '线体 A · 三工位', footer={'left': '就绪', 'clock': True})
+host.addCommand('开始采集', on_start, primary=True, icon=PulseIcon.PLAY)
+host.addPage('overview', page, '总览', 'HOME')
+host.widget('load')                      # 蓝图里 name='load' 的那个控件
+
+win = buildFromBlueprint(spec)           # 一份 JSON 直接建出整窗
+src = exportBlueprintPython(spec)        # 或导成可直接运行的纯 Python
+```
+
+- `HostShell`：导航 + 多页面栈 + 页头 + 状态条，适合总览 / 工位 / 参数分页；
+- `PanelShell`：页头 + 单块内容区，适合一工位一窗口；
+- `docs/templates.json` 是给机器读的清单：32 个控件的反射签名 + 三份成品模板（多页 / 单页 / 自由画布），
+  `python tools/export_templates.py --check` 可校验是否过期；
+- `tools/designer.py` 可视化摆界面，存出来的 `absolute` 蓝图既能直接跑也能导代码。
+
+规范与设计说明：[docs/host_shell.md](docs/host_shell.md)。
+
+![designer](docs/designer.png)
 
 ## 截图
 
@@ -251,11 +280,12 @@ pulseui/
 │  ├─ industrial/  状态灯、信号灯塔、指针表、液位、棒条、实时曲线、电平表、频谱柱、判定板、节拍计时
 │  └─ media/       音频、视频、播放器
 ├─ window/      主窗口、堆叠窗口、无边框窗口
+├─ scaffold/    主窗体骨架 HostShell / PanelShell + 蓝图 build / export / schema
 └─ _rc/         编译后的资源包
 assets/         qrc 与图标、样式表、图片、翻译源
-examples/       8 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
-docs/           README 顶图 / GitHub 社交预览图
-tools/          图标生成、资源编译、结构迁移、冒烟测试、demo 截图脚本
+examples/       9 个可运行的工业界面 demo（每个 .py + 同名 .md + 截图）
+docs/           顶图、命名规范、界面模板清单 templates.json、骨架说明 host_shell.md
+tools/          图标生成、资源编译、冒烟测试、demo 截图、Designer 可视化设计器
 ```
 
 结构细节与迁移对照表见 [pulseui/STRUCTURE.md](pulseui/STRUCTURE.md)。
@@ -263,15 +293,16 @@ tools/          图标生成、资源编译、结构迁移、冒烟测试、demo
 ## 验证
 
 ```bash
-python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 21 个工业 / Pulse / 波形控件 × 2 主题的真渲染
+python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 25 个工业 / Pulse / 波形 / 骨架控件 × 2 主题的真渲染
 python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
 python tools/render_industrial.py      # 出工业控件浅色/深色对照图
-python tools/smoke_test_demos.py       # 8 个示例 demo：建窗、跑 20 次心跳、真渲染
-python tools/render_demos.py           # 重出 examples/screenshots 里的八张图
+python tools/smoke_test_demos.py       # 9 个示例 demo：建窗、跑 20 次心跳、真渲染
+python tools/render_demos.py           # 重出 examples/screenshots 里的九张图
+python tools/export_templates.py --check   # 校验 docs/templates.json 是否与当前控件集同步
 python tools/make_social_preview.py    # 重出 docs/social_preview.png
 ```
 
-当前状态：`compileall` 通过、`import pulseui` 导出 334 个符号、冒烟 43/43 通过、工业 / Pulse / 波形控件 42/42 渲染通过、8 个 demo 全部渲染通过。
+当前状态：`compileall` 通过、`import pulseui` 导出 345 个符号、冒烟 43/43 通过、工业 / Pulse / 波形 / 骨架 50/50 渲染通过、9 个 demo 全部渲染通过。
 
 ## 许可证
 

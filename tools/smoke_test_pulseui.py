@@ -83,7 +83,54 @@ INDUSTRIAL = [
     ('WaveScope DUAL', lambda: _dualScope(), (360, 170)),
     ('WaveScope QUAD', lambda: _quadScope(), (360, 170)),
     ('WaveScope TRIG', lambda: _triggerScope(), (360, 200)),
+    ('HostShell', lambda: _hostShell(), (520, 360)),
+    ('PanelShell', lambda: _panelShell(), (460, 320)),
+    ('Blueprint HOST', lambda: _blueprintHost(), (520, 380)),
+    ('Blueprint EXPORT', lambda: _blueprintExport(), (220, 30)),
 ]
+
+
+def _hostShell():
+    host = ui.HostShell('测试上位机', '线体 A', footer={'left': '就绪', 'clock': True})
+    host.addCommand('开始采集', primary=True, icon=ui.PulseIcon.PLAY)
+    host.addCommand('停止')
+    host.addPage('overview', QWidget(), '总览', 'HOME')
+    host.addPage('params', QWidget(), '参数', 'SETTING')
+    host.setState('run', '运行')
+    host.setStatus('采集就绪')
+    assert host.pages() == ['overview', 'params']
+    assert host.status() == '采集就绪'
+    assert len(host.commands()) == 2
+    host.goto('params')
+    return host
+
+
+def _panelShell():
+    panel = ui.PanelShell('检测工位 2', '声学')
+    card = ui.SimpleCardWidget()
+    bodyLayout = QVBoxLayout(card)
+    bodyLayout.addWidget(ui.BarMeter('主轴负载', 0, 100, '%'))
+    panel.setBody(card)
+    panel.setStatus('待料')
+    assert panel.body() is card
+    assert panel.status() == '待料'
+    return panel
+
+
+def _blueprintHost():
+    win = ui.buildFromBlueprint(ui.BLUEPRINT_EXAMPLE)
+    assert win.widget('load') is not None
+    assert win.widget('speed') is not None
+    spec = ui.blueprintSchema()
+    assert 'WaveScope' in spec['widgets'] and len(spec['widgets']) >= 30
+    return win
+
+
+def _blueprintExport():
+    source = ui.exportBlueprintPython(ui.BLUEPRINT_EXAMPLE)
+    assert 'class MainWindow' in source and 'buildFromBlueprint' not in source
+    compile(source, 'blueprint_export', 'exec')
+    return ui.CaptionLabel('导出 %d 行可运行代码' % len(source.splitlines()))
 
 
 def _triggerScope():
