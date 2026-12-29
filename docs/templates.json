@@ -5,7 +5,8 @@
     "build": "from pulseui import buildFromBlueprint; win = buildFromBlueprint(spec)",
     "code": "exportBlueprintPython(spec) 返回一份可直接运行的 .py 源码",
     "customize": "populateBlueprint(win, spec) 可往已建好的壳里灌命令、页面、菜单、面板",
-    "shells": "host=导航分页 / panel=单页 / menu=菜单栏 / toolbar=工具栏 / dock=可停靠 / studio=工具箱+画布+面板 / tray=托盘常驻"
+    "shells": "host=导航分页 / panel=单页 / menu=菜单栏 / toolbar=工具栏 / dock=可停靠 / studio=工具箱+画布+面板 / tray=托盘常驻",
+    "layout_rule": "上位机三段式：KPI 条（min_height≈150）→ 主区（stretch 1 的波形/趋势 + 右侧判定/负载列）→ 状态条；卡片写 fill: True，尺寸键写在 card 里"
   },
   "schema": {
     "version": 2,
@@ -444,9 +445,9 @@
   "templates": [
     {
       "name": "host_three_pages",
-      "desc": "多页上位机：总览仪表盘 + 工位判定 + 参数页，页头带三个命令按钮与时钟",
+      "desc": "多页上位机：总览（KPI 条 + 趋势 + 判定）+ 工位（波形 + 判定）+ 参数页",
       "spec": {
-        "version": 1,
+        "version": 2,
         "shell": "host",
         "title": "产线上位机",
         "subtitle": "线体 A · 工位 1",
@@ -456,7 +457,7 @@
         ],
         "state": "run",
         "footer": {
-          "left": "采集就绪",
+          "left": "采集就绪 · 4 通道在线",
           "clock": true
         },
         "commands": [
@@ -483,131 +484,213 @@
             "title": "总览",
             "icon": "HOME",
             "layout": {
-              "type": "grid",
-              "columns": 3,
+              "type": "column",
               "spacing": 10,
               "items": [
                 {
-                  "card": {
-                    "title": "产线状态",
-                    "layout": {
-                      "type": "row",
-                      "spacing": 12,
-                      "items": [
-                        {
-                          "widget": "StatusLamp",
-                          "name": "lamp_run",
-                          "text": "运行",
-                          "state": "run"
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "产线状态",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "StatusLamp",
+                              "name": "lamp_run",
+                              "text": "运行",
+                              "state": "run"
+                            },
+                            {
+                              "widget": "StatusLamp",
+                              "name": "lamp_ok",
+                              "text": "检测",
+                              "state": "ok"
+                            },
+                            {
+                              "type": "stretch"
+                            },
+                            {
+                              "widget": "SignalTower",
+                              "name": "tower",
+                              "width": 30,
+                              "green": true,
+                              "amber": false,
+                              "red": false
+                            }
+                          ]
                         },
-                        {
-                          "widget": "StatusLamp",
-                          "name": "lamp_ok",
-                          "text": "检测",
-                          "state": "ok"
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "良品率",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 14,
+                          "items": [
+                            {
+                              "widget": "PulseRing",
+                              "name": "yield",
+                              "value": 97,
+                              "unit": "%",
+                              "text": "合格",
+                              "stretch": 1,
+                              "min_width": 130
+                            },
+                            {
+                              "type": "column",
+                              "spacing": 4,
+                              "items": [
+                                {
+                                  "widget": "BodyLabel",
+                                  "text": "今日 1284 件"
+                                },
+                                {
+                                  "widget": "CaptionLabel",
+                                  "text": "良品 1247 件 · 不良 37 件"
+                                }
+                              ]
+                            }
+                          ]
                         },
-                        {
-                          "widget": "SignalTower",
-                          "name": "tower",
-                          "width": 34,
-                          "green": true
-                        }
-                      ]
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "单件节拍",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "CycleTimer",
+                              "name": "takt",
+                              "title": "节拍",
+                              "target": 2.0,
+                              "stretch": 1
+                            }
+                          ]
+                        },
+                        "stretch": 3,
+                        "min_height": 176
+                      }
                     }
-                  }
+                  ]
                 },
                 {
-                  "card": {
-                    "title": "良品率",
-                    "layout": {
-                      "type": "row",
-                      "items": [
-                        {
-                          "widget": "PulseRing",
-                          "name": "yield",
-                          "value": 97,
-                          "unit": "%",
-                          "text": "合格",
-                          "align": "center"
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "card": {
-                    "title": "单件节拍",
-                    "layout": {
-                      "type": "column",
-                      "spacing": 8,
-                      "items": [
-                        {
-                          "widget": "CycleTimer",
-                          "name": "takt",
-                          "title": "节拍",
-                          "target": 2.0,
-                          "min_height": 78
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "实时趋势",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "TrendChart",
+                              "name": "trend",
+                              "channels": [
+                                "振动 dB",
+                                "声压 dB"
+                              ],
+                              "window": 12.0,
+                              "stretch": 1
+                            }
+                          ]
                         },
-                        {
-                          "widget": "PulseTrain",
-                          "name": "train",
-                          "period": 2.0,
-                          "duty": 0.35,
-                          "cycles": 4,
-                          "min_height": 92
-                        }
-                      ]
-                    }
-                  }
-                },
-                {
-                  "card": {
-                    "title": "负载",
-                    "layout": {
+                        "stretch": 3
+                      }
+                    },
+                    {
                       "type": "column",
                       "spacing": 10,
                       "items": [
                         {
-                          "widget": "BarMeter",
-                          "name": "load",
-                          "text": "主轴负载",
-                          "maximum": 100,
-                          "unit": "%",
-                          "value": 62
+                          "card": {
+                            "title": "判定",
+                            "fill": true,
+                            "layout": {
+                              "type": "column",
+                              "spacing": 10,
+                              "items": [
+                                {
+                                  "widget": "VerdictPanel",
+                                  "name": "verdict",
+                                  "title": "声学判定",
+                                  "verdict": "ok",
+                                  "stretch": 1,
+                                  "calls": [
+                                    [
+                                      "setOkCount",
+                                      [
+                                        1247
+                                      ]
+                                    ],
+                                    [
+                                      "setNgCount",
+                                      [
+                                        37
+                                      ]
+                                    ]
+                                  ]
+                                }
+                              ]
+                            },
+                            "stretch": 1,
+                            "min_height": 190
+                          }
                         },
                         {
-                          "widget": "BarMeter",
-                          "name": "air",
-                          "text": "气耗",
-                          "maximum": 160,
-                          "unit": "L/min",
-                          "value": 96
+                          "card": {
+                            "title": "负载",
+                            "fill": true,
+                            "layout": {
+                              "type": "column",
+                              "spacing": 8,
+                              "items": [
+                                {
+                                  "widget": "BarMeter",
+                                  "name": "load",
+                                  "text": "主轴",
+                                  "maximum": 100,
+                                  "unit": "%",
+                                  "value": 62,
+                                  "stretch": 1
+                                },
+                                {
+                                  "widget": "BarMeter",
+                                  "name": "air",
+                                  "text": "气耗",
+                                  "maximum": 160,
+                                  "unit": "L/min",
+                                  "value": 96,
+                                  "stretch": 1
+                                }
+                              ]
+                            },
+                            "stretch": 1,
+                            "min_height": 160
+                          }
                         }
-                      ]
+                      ],
+                      "stretch": 1
                     }
-                  }
-                },
-                {
-                  "card": {
-                    "title": "趋势",
-                    "column_span": 2,
-                    "fill": true,
-                    "layout": {
-                      "type": "column",
-                      "items": [
-                        {
-                          "widget": "TrendChart",
-                          "name": "trend",
-                          "channels": [
-                            "振动 dB",
-                            "声压 dB"
-                          ],
-                          "window": 12.0,
-                          "min_height": 190
-                        }
-                      ]
-                    }
-                  }
+                  ],
+                  "stretch": 1
                 }
               ]
             }
@@ -617,50 +700,99 @@
             "title": "工位",
             "icon": "GAUGE",
             "layout": {
-              "type": "grid",
-              "columns": 2,
+              "type": "row",
               "spacing": 10,
               "items": [
                 {
                   "card": {
-                    "title": "判定",
+                    "title": "波形 · 触发捕获",
                     "fill": true,
                     "layout": {
-                      "type": "row",
+                      "type": "column",
+                      "spacing": 10,
                       "items": [
                         {
-                          "widget": "VerdictPanel",
-                          "name": "verdict",
-                          "title": "外观检测",
-                          "verdict": "ok",
+                          "widget": "WaveScope",
+                          "name": "scope",
+                          "channels": 2,
+                          "timeBase": 0.02,
+                          "triggerLevel": 0.45,
                           "stretch": 1
                         }
                       ]
-                    }
+                    },
+                    "stretch": 2
                   }
                 },
                 {
-                  "card": {
-                    "title": "输入电平",
-                    "fill": true,
-                    "layout": {
-                      "type": "row",
-                      "items": [
-                        {
-                          "widget": "LevelMeter",
-                          "name": "mic",
-                          "text": "MIC",
-                          "minimum": -60,
-                          "maximum": 0,
-                          "unit": "dB",
-                          "value": -42,
+                  "type": "column",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "判定",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "VerdictPanel",
+                              "name": "verdict",
+                              "title": "声学判定",
+                              "verdict": "ok",
+                              "stretch": 1,
+                              "calls": [
+                                [
+                                  "setOkCount",
+                                  [
+                                    1247
+                                  ]
+                                ],
+                                [
+                                  "setNgCount",
+                                  [
+                                    37
+                                  ]
+                                ]
+                              ]
+                            }
+                          ],
                           "stretch": 1
-                        }
-                      ]
+                        },
+                        "stretch": 2,
+                        "min_height": 230
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "输入电平",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "LevelMeter",
+                              "name": "mic",
+                              "text": "MIC",
+                              "minimum": -60,
+                              "maximum": 0,
+                              "unit": "dB",
+                              "value": -42,
+                              "stretch": 1
+                            }
+                          ]
+                        },
+                        "stretch": 1,
+                        "min_height": 150
+                      }
                     }
-                  }
+                  ],
+                  "stretch": 1
                 }
-              ]
+              ],
+              "stretch": 1
             }
           },
           {
@@ -668,37 +800,50 @@
             "title": "参数",
             "icon": "SETTING",
             "layout": {
-              "type": "grid",
-              "columns": 2,
+              "type": "row",
               "spacing": 10,
               "items": [
                 {
                   "card": {
                     "title": "采集参数",
+                    "fill": true,
                     "layout": {
                       "type": "column",
-                      "spacing": 12,
+                      "spacing": 8,
                       "items": [
+                        {
+                          "widget": "CaptionLabel",
+                          "text": "线体 / 通道"
+                        },
                         {
                           "widget": "LineEdit",
                           "name": "line_name",
                           "text": "线体 A / CH1"
                         },
                         {
+                          "widget": "CaptionLabel",
+                          "text": "触发方式"
+                        },
+                        {
                           "widget": "ComboBox",
                           "name": "mode",
-                          "min_width": 180,
+                          "min_width": 200,
                           "calls": [
                             [
                               "addItems",
                               [
                                 [
                                   "单次触发",
-                                  "连续采集"
+                                  "连续采集",
+                                  "外部 IO"
                                 ]
                               ]
                             ]
                           ]
+                        },
+                        {
+                          "widget": "CaptionLabel",
+                          "text": "增益 dB"
                         },
                         {
                           "widget": "Slider",
@@ -706,9 +851,13 @@
                           "minimum": 0,
                           "maximum": 60,
                           "value": 36
+                        },
+                        {
+                          "type": "stretch"
                         }
                       ]
-                    }
+                    },
+                    "stretch": 2
                   }
                 },
                 {
@@ -716,13 +865,14 @@
                     "title": "通道表",
                     "fill": true,
                     "layout": {
-                      "type": "row",
+                      "type": "column",
+                      "spacing": 10,
                       "items": [
                         {
                           "widget": "TableWidget",
                           "name": "table",
                           "stretch": 1,
-                          "min_height": 220,
+                          "min_height": 300,
                           "calls": [
                             [
                               "setColumnCount",
@@ -749,10 +899,12 @@
                           ]
                         }
                       ]
-                    }
+                    },
+                    "stretch": 3
                   }
                 }
-              ]
+              ],
+              "stretch": 1
             }
           }
         ]
@@ -760,19 +912,19 @@
     },
     {
       "name": "panel_station",
-      "desc": "单页工位面板：波形 + 判定 + 节拍，一个工位一个窗口，可嵌进别的界面",
+      "desc": "单页工位面板：波形 + 判定 + 节拍 + 电平/频谱，一个工位一个窗口",
       "spec": {
-        "version": 1,
+        "version": 2,
         "shell": "panel",
         "title": "检测工位 2",
         "subtitle": "声学 · 单工位",
         "size": [
           960,
-          560
+          620
         ],
         "state": "ok",
         "footer": {
-          "left": "待料",
+          "left": "待料 · CH1 已就绪",
           "right": "v1.0"
         },
         "commands": [
@@ -783,54 +935,153 @@
           }
         ],
         "layout": {
-          "type": "grid",
-          "columns": 2,
+          "type": "column",
           "spacing": 10,
           "items": [
             {
-              "card": {
-                "title": "波形",
-                "fill": true,
-                "layout": {
-                  "type": "row",
-                  "items": [
-                    {
-                      "widget": "WaveScope",
-                      "name": "scope",
-                      "channels": 2,
-                      "timeBase": 0.02,
-                      "triggerLevel": 0.45,
-                      "stretch": 1
-                    }
-                  ]
+              "type": "row",
+              "spacing": 10,
+              "items": [
+                {
+                  "card": {
+                    "title": "波形",
+                    "fill": true,
+                    "layout": {
+                      "type": "column",
+                      "spacing": 10,
+                      "items": [
+                        {
+                          "widget": "WaveScope",
+                          "name": "scope",
+                          "channels": 2,
+                          "timeBase": 0.02,
+                          "triggerLevel": 0.45,
+                          "stretch": 1
+                        }
+                      ]
+                    },
+                    "stretch": 2
+                  }
+                },
+                {
+                  "card": {
+                    "title": "判定",
+                    "fill": true,
+                    "layout": {
+                      "type": "column",
+                      "spacing": 8,
+                      "items": [
+                        {
+                          "widget": "VerdictPanel",
+                          "name": "verdict",
+                          "title": "声学判定",
+                          "verdict": "ng",
+                          "stretch": 1,
+                          "calls": [
+                            [
+                              "setOkCount",
+                              [
+                                1243
+                              ]
+                            ],
+                            [
+                              "setNgCount",
+                              [
+                                41
+                              ]
+                            ]
+                          ]
+                        },
+                        {
+                          "widget": "CycleTimer",
+                          "name": "takt",
+                          "title": "本件耗时",
+                          "target": 2.0,
+                          "min_height": 84
+                        }
+                      ]
+                    },
+                    "stretch": 1
+                  }
                 }
-              }
+              ],
+              "stretch": 3
             },
             {
-              "card": {
-                "title": "判定",
-                "fill": true,
-                "layout": {
-                  "type": "column",
-                  "spacing": 10,
-                  "items": [
-                    {
-                      "widget": "VerdictPanel",
-                      "name": "verdict",
-                      "title": "声学判定",
-                      "verdict": "ng",
-                      "stretch": 1
+              "type": "row",
+              "spacing": 10,
+              "items": [
+                {
+                  "card": {
+                    "title": "输入电平",
+                    "fill": true,
+                    "layout": {
+                      "type": "column",
+                      "spacing": 10,
+                      "items": [
+                        {
+                          "widget": "LevelMeter",
+                          "name": "mic",
+                          "text": "MIC",
+                          "minimum": -60,
+                          "maximum": 0,
+                          "unit": "dB",
+                          "value": -38,
+                          "stretch": 1,
+                          "max_width": 260
+                        }
+                      ]
                     },
-                    {
-                      "widget": "CycleTimer",
-                      "name": "takt",
-                      "title": "本件耗时",
-                      "target": 2.0,
-                      "min_height": 76
-                    }
-                  ]
+                    "stretch": 1,
+                    "min_height": 140
+                  }
+                },
+                {
+                  "card": {
+                    "title": "频谱",
+                    "fill": true,
+                    "layout": {
+                      "type": "column",
+                      "spacing": 10,
+                      "items": [
+                        {
+                          "widget": "SpectrumBars",
+                          "name": "spec",
+                          "stretch": 1,
+                          "calls": [
+                            [
+                              "setValues",
+                              [
+                                [
+                                  -52,
+                                  -47,
+                                  -41,
+                                  -36,
+                                  -30,
+                                  -27,
+                                  -33,
+                                  -38,
+                                  -44,
+                                  -49,
+                                  -55,
+                                  -58,
+                                  -60,
+                                  -58,
+                                  -56,
+                                  -54
+                                ]
+                              ]
+                            ]
+                          ]
+                        }
+                      ]
+                    },
+                    "stretch": 2,
+                    "min_height": 140
+                  }
                 }
-              }
+              ],
+              "stretch": 1
             }
           ]
         }
@@ -838,7 +1089,7 @@
     },
     {
       "name": "menu_shell",
-      "desc": "菜单栏主窗体：顶部菜单 + 页头命令 + 分页内容，适合传统桌面上位机",
+      "desc": "菜单栏主窗体：顶部菜单 + 页头命令 + KPI 条 + 趋势/判定分页，传统桌面上位机",
       "spec": {
         "version": 2,
         "shell": "menu",
@@ -846,11 +1097,11 @@
         "subtitle": "线体 A · 三工位",
         "size": [
           1200,
-          760
+          780
         ],
         "state": "run",
         "footer": {
-          "left": "就绪",
+          "left": "就绪 · 工单 #A2401",
           "right": "v1.0",
           "clock": true
         },
@@ -922,60 +1173,160 @@
             "title": "总览",
             "icon": "HOME",
             "layout": {
-              "type": "grid",
-              "columns": 2,
+              "type": "column",
               "spacing": 10,
               "items": [
                 {
-                  "card": {
-                    "title": "产线状态",
-                    "layout": {
-                      "type": "row",
-                      "spacing": 12,
-                      "items": [
-                        {
-                          "widget": "StatusLamp",
-                          "name": "lamp",
-                          "text": "运行",
-                          "state": "run"
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "产线状态",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 12,
+                          "items": [
+                            {
+                              "widget": "SignalTower",
+                              "name": "tower",
+                              "width": 30,
+                              "green": true,
+                              "amber": false,
+                              "red": false
+                            },
+                            {
+                              "type": "column",
+                              "spacing": 8,
+                              "items": [
+                                {
+                                  "widget": "StatusLamp",
+                                  "name": "lamp",
+                                  "text": "运行",
+                                  "state": "run"
+                                },
+                                {
+                                  "widget": "StatusLamp",
+                                  "name": "lamp_ch",
+                                  "text": "CH1 就绪",
+                                  "state": "ok"
+                                }
+                              ]
+                            }
+                          ]
                         },
-                        {
-                          "widget": "SignalTower",
-                          "name": "tower",
-                          "width": 34,
-                          "green": true
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "良品率",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 8,
+                          "items": [
+                            {
+                              "widget": "PulseRing",
+                              "name": "rate",
+                              "value": 97,
+                              "unit": "%",
+                              "text": "直通率",
+                              "stretch": 1
+                            }
+                          ]
                         },
-                        {
-                          "widget": "BarMeter",
-                          "name": "load",
-                          "text": "负载",
-                          "maximum": 100,
-                          "unit": "%",
-                          "value": 62
-                        }
-                      ]
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "单件节拍",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "CycleTimer",
+                              "name": "takt",
+                              "title": "节拍",
+                              "target": 2.0,
+                              "stretch": 1
+                            }
+                          ]
+                        },
+                        "stretch": 3,
+                        "min_height": 176
+                      }
                     }
-                  }
+                  ]
                 },
                 {
-                  "card": {
-                    "title": "实时趋势",
-                    "fill": true,
-                    "layout": {
-                      "type": "column",
-                      "items": [
-                        {
-                          "widget": "TrendChart",
-                          "name": "trend",
-                          "channels": [
-                            "CH1",
-                            "CH2"
-                          ],
-                          "min_height": 220
-                        }
-                      ]
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "实时趋势",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "TrendChart",
+                              "name": "trend",
+                              "channels": [
+                                "CH1",
+                                "CH2"
+                              ],
+                              "stretch": 1
+                            }
+                          ]
+                        },
+                        "stretch": 3
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "判定",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "VerdictPanel",
+                              "name": "verdict",
+                              "title": "外观检测",
+                              "verdict": "ok",
+                              "stretch": 1,
+                              "calls": [
+                                [
+                                  "setOkCount",
+                                  [
+                                    1247
+                                  ]
+                                ],
+                                [
+                                  "setNgCount",
+                                  [
+                                    37
+                                  ]
+                                ]
+                              ]
+                            }
+                          ]
+                        },
+                        "stretch": 1
+                      }
                     }
-                  }
+                  ],
+                  "stretch": 1
                 }
               ]
             }
@@ -985,21 +1336,29 @@
             "title": "参数",
             "icon": "SETTING",
             "layout": {
-              "type": "grid",
-              "columns": 2,
+              "type": "row",
               "spacing": 10,
               "items": [
                 {
                   "card": {
                     "title": "采集参数",
+                    "fill": true,
                     "layout": {
                       "type": "column",
-                      "spacing": 10,
+                      "spacing": 8,
                       "items": [
+                        {
+                          "widget": "CaptionLabel",
+                          "text": "线体"
+                        },
                         {
                           "widget": "LineEdit",
                           "name": "line",
                           "text": "线体 A"
+                        },
+                        {
+                          "widget": "CaptionLabel",
+                          "text": "增益 dB"
                         },
                         {
                           "widget": "Slider",
@@ -1007,30 +1366,80 @@
                           "minimum": 0,
                           "maximum": 60,
                           "value": 36
+                        },
+                        {
+                          "widget": "CaptionLabel",
+                          "text": "触发方式"
+                        },
+                        {
+                          "widget": "ComboBox",
+                          "name": "mode",
+                          "min_width": 200,
+                          "calls": [
+                            [
+                              "addItems",
+                              [
+                                [
+                                  "单次触发",
+                                  "连续采集"
+                                ]
+                              ]
+                            ]
+                          ]
+                        },
+                        {
+                          "type": "stretch"
                         }
                       ]
-                    }
+                    },
+                    "stretch": 2
                   }
                 },
                 {
                   "card": {
-                    "title": "判定",
+                    "title": "通道表",
                     "fill": true,
                     "layout": {
-                      "type": "row",
+                      "type": "column",
+                      "spacing": 10,
                       "items": [
                         {
-                          "widget": "VerdictPanel",
-                          "name": "verdict",
-                          "title": "外观检测",
-                          "verdict": "ok",
-                          "stretch": 1
+                          "widget": "TableWidget",
+                          "name": "table",
+                          "stretch": 1,
+                          "min_height": 300,
+                          "calls": [
+                            [
+                              "setColumnCount",
+                              [
+                                3
+                              ]
+                            ],
+                            [
+                              "setRowCount",
+                              [
+                                4
+                              ]
+                            ],
+                            [
+                              "setHorizontalHeaderLabels",
+                              [
+                                [
+                                  "通道",
+                                  "增益",
+                                  "阈值"
+                                ]
+                              ]
+                            ]
+                          ]
                         }
                       ]
-                    }
+                    },
+                    "stretch": 3
                   }
                 }
-              ]
+              ],
+              "stretch": 1
             }
           }
         ]
@@ -1038,7 +1447,7 @@
     },
     {
       "name": "toolbar_shell",
-      "desc": "工具栏主窗体：顶部图标动作条 + 右端通道/搜索控件 + 页头命令与分页",
+      "desc": "工具栏主窗体：顶部图标动作条 + 右端通道/搜索 + KPI 条 + 趋势/负载",
       "spec": {
         "version": 2,
         "shell": "toolbar",
@@ -1046,12 +1455,12 @@
         "subtitle": "线体 A · 三通道",
         "size": [
           1200,
-          760
+          780
         ],
         "state": "run",
         "icon_size": 18,
         "footer": {
-          "left": "就绪",
+          "left": "就绪 · 采集 48 kHz",
           "clock": true
         },
         "toolbar": [
@@ -1114,7 +1523,7 @@
             {
               "widget": "LineEdit",
               "name": "search",
-              "placeholder": "搜索工单 / 批次",
+              "text": "搜索工单 / 批次",
               "min_width": 170
             },
             {
@@ -1131,63 +1540,167 @@
             "title": "总览",
             "layout": {
               "type": "column",
+              "spacing": 10,
               "items": [
                 {
-                  "card": {
-                    "title": "产线状态",
-                    "layout": {
-                      "type": "row",
-                      "spacing": 12,
-                      "items": [
-                        {
-                          "widget": "SignalTower",
-                          "name": "tower",
-                          "width": 34,
-                          "red": false,
-                          "amber": false,
-                          "green": true
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "产线状态",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 12,
+                          "items": [
+                            {
+                              "widget": "SignalTower",
+                              "name": "tower",
+                              "width": 30,
+                              "red": false,
+                              "amber": false,
+                              "green": true
+                            },
+                            {
+                              "widget": "StatusLamp",
+                              "name": "run",
+                              "text": "运行",
+                              "state": "run"
+                            }
+                          ]
                         },
-                        {
-                          "widget": "BarMeter",
-                          "name": "load",
-                          "text": "主轴负载",
-                          "minimum": 0,
-                          "maximum": 100,
-                          "unit": "%",
-                          "value": 62
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "直通率",
+                        "fill": true,
+                        "layout": {
+                          "type": "row",
+                          "spacing": 8,
+                          "items": [
+                            {
+                              "widget": "PulseRing",
+                              "name": "rate",
+                              "value": 97,
+                              "unit": "%",
+                              "text": "直通率",
+                              "stretch": 1
+                            }
+                          ]
                         },
-                        {
-                          "widget": "PulseRing",
-                          "name": "rate",
-                          "value": 97,
-                          "unit": "%",
-                          "text": "直通率",
-                          "min_width": 130
-                        }
-                      ]
+                        "stretch": 2,
+                        "min_height": 176
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "脉冲串",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "PulseTrain",
+                              "name": "train",
+                              "period": 0.4,
+                              "duty": 0.35,
+                              "cycles": 6,
+                              "stretch": 1,
+                              "min_height": 112
+                            }
+                          ]
+                        },
+                        "stretch": 3,
+                        "min_height": 176
+                      }
                     }
-                  }
+                  ]
                 },
                 {
-                  "card": {
-                    "title": "实时趋势",
-                    "stretch": 1,
-                    "layout": {
-                      "type": "column",
-                      "items": [
-                        {
-                          "widget": "TrendChart",
-                          "name": "trend",
-                          "channels": [
-                            "CH1",
-                            "CH2"
-                          ],
-                          "min_height": 220,
-                          "stretch": 1
-                        }
-                      ]
+                  "type": "row",
+                  "spacing": 10,
+                  "items": [
+                    {
+                      "card": {
+                        "title": "实时趋势",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "TrendChart",
+                              "name": "trend",
+                              "channels": [
+                                "CH1",
+                                "CH2"
+                              ],
+                              "stretch": 1
+                            }
+                          ]
+                        },
+                        "stretch": 3
+                      }
+                    },
+                    {
+                      "card": {
+                        "title": "负载",
+                        "fill": true,
+                        "layout": {
+                          "type": "column",
+                          "spacing": 10,
+                          "items": [
+                            {
+                              "widget": "BarMeter",
+                              "name": "load",
+                              "text": "主轴",
+                              "maximum": 100,
+                              "unit": "%",
+                              "value": 62
+                            },
+                            {
+                              "widget": "BarMeter",
+                              "name": "air",
+                              "text": "气耗",
+                              "maximum": 160,
+                              "unit": "L/min",
+                              "value": 96
+                            },
+                            {
+                              "type": "stretch"
+                            }
+                          ]
+                        },
+                        "stretch": 1,
+                        "min_height": 240
+                      }
                     }
-                  }
+                  ],
+                  "stretch": 1
+                }
+              ]
+            }
+          },
+          {
+            "route": "scope",
+            "title": "波形",
+            "icon": "GAUGE",
+            "layout": {
+              "type": "column",
+              "spacing": 10,
+              "items": [
+                {
+                  "widget": "WaveScope",
+                  "name": "scope",
+                  "channels": 2,
+                  "timeBase": 0.02,
+                  "triggerLevel": 0.45,
+                  "stretch": 1
                 }
               ]
             }
@@ -1197,7 +1710,7 @@
     },
     {
       "name": "dock_shell",
-      "desc": "可停靠工作台：中央标签页 + 右侧参数 + 底部日志，VS / Qt Creator 式",
+      "desc": "可停靠工作台：中央标签页 + 右侧参数（增益/阈值/通道开关）+ 底部日志",
       "spec": {
         "version": 2,
         "shell": "dock",
@@ -1205,11 +1718,11 @@
         "subtitle": "线体 B · 四通道",
         "size": [
           1240,
-          780
+          800
         ],
         "state": "ok",
         "footer": {
-          "left": "三通道在线",
+          "left": "三通道在线 · 1 路未接",
           "clock": true
         },
         "commands": [
@@ -1218,6 +1731,11 @@
             "primary": true,
             "icon": "PAUSE",
             "command": "btn_freeze"
+          },
+          {
+            "text": "截图",
+            "icon": "SAVE",
+            "command": "btn_snap"
           }
         ],
         "pages": [
@@ -1226,6 +1744,7 @@
             "title": "示波器",
             "layout": {
               "type": "column",
+              "spacing": 10,
               "items": [
                 {
                   "widget": "WaveScope",
@@ -1243,6 +1762,7 @@
             "title": "趋势",
             "layout": {
               "type": "column",
+              "spacing": 10,
               "items": [
                 {
                   "widget": "TrendChart",
@@ -1251,7 +1771,6 @@
                     "CH1",
                     "CH2"
                   ],
-                  "min_height": 260,
                   "stretch": 1
                 }
               ]
@@ -1262,7 +1781,7 @@
           {
             "area": "right",
             "title": "通道参数",
-            "size": 280,
+            "size": 300,
             "name": "dock_params",
             "layout": {
               "type": "column",
@@ -1271,22 +1790,31 @@
                 {
                   "widget": "DialGauge",
                   "name": "gain",
-                  "title": "增益",
+                  "title": "增益 dB",
                   "maximum": 60,
                   "unit": "dB",
-                  "value": 32
+                  "value": 32,
+                  "min_height": 190
                 },
                 {
-                  "widget": "StatusLamp",
-                  "name": "lamp_ch1",
-                  "text": "CH1",
-                  "state": "run"
+                  "widget": "BarMeter",
+                  "name": "thr",
+                  "text": "触发阈值",
+                  "maximum": 100,
+                  "unit": "%",
+                  "value": 45
                 },
                 {
-                  "widget": "StatusLamp",
-                  "name": "lamp_ch2",
-                  "text": "CH2",
-                  "state": "ok"
+                  "widget": "CheckBox",
+                  "name": "ch1",
+                  "text": "CH1 显示",
+                  "checked": true
+                },
+                {
+                  "widget": "CheckBox",
+                  "name": "ch2",
+                  "text": "CH2 显示",
+                  "checked": true
                 },
                 {
                   "type": "stretch"
@@ -1297,18 +1825,29 @@
           {
             "area": "bottom",
             "title": "运行日志",
-            "size": 150,
+            "size": 170,
             "layout": {
               "type": "column",
               "spacing": 4,
               "items": [
                 {
                   "widget": "CaptionLabel",
-                  "text": "12:04:11  触发捕获完成"
+                  "text": "12:04:11  触发捕获完成 · 脉宽 4.2 ms · 判定 OK"
                 },
                 {
                   "widget": "CaptionLabel",
-                  "text": "12:04:09  CH1 增益 32 dB"
+                  "text": "12:04:09  CH1 增益 32 dB · 阈值 45 %"
+                },
+                {
+                  "widget": "CaptionLabel",
+                  "text": "12:04:02  采集服务已连接 · 缓冲 2.4 s"
+                },
+                {
+                  "widget": "CaptionLabel",
+                  "text": "12:03:58  工单 #B7712 开始 · 目标 200 件"
+                },
+                {
+                  "type": "stretch"
                 }
               ]
             }
@@ -1318,7 +1857,7 @@
     },
     {
       "name": "studio_shell",
-      "desc": "编辑器式主窗体：工具箱 + 选项条 + 画布 + 右侧面板，PS / 剪辑软件那种布局",
+      "desc": "编辑器式主窗体：工具箱 + 选项条 + 画布 + 右侧属性/判定面板，PS 那种布局",
       "spec": {
         "version": 2,
         "shell": "studio",
@@ -1326,10 +1865,13 @@
         "subtitle": "工位 3 · 单通道",
         "size": [
           1240,
-          780
+          800
         ],
+        "panel_width": 280,
+        "state": "ok",
         "footer": {
-          "left": "就绪 · 未选中对象"
+          "left": "就绪 · 未选中对象",
+          "right": "v1.4"
         },
         "tools": [
           {
@@ -1377,7 +1919,8 @@
                     ]
                   ]
                 ]
-              ]
+              ],
+              "min_width": 110
             },
             {
               "widget": "CheckBox",
@@ -1386,11 +1929,18 @@
             },
             {
               "type": "stretch"
+            },
+            {
+              "widget": "StatusLamp",
+              "name": "rec",
+              "text": "录制中",
+              "state": "run"
             }
           ]
         },
         "canvas": {
           "type": "column",
+          "spacing": 10,
           "items": [
             {
               "widget": "WaveScope",
@@ -1406,10 +1956,10 @@
         "panels": [
           {
             "title": "属性",
-            "size": 150,
+            "size": 210,
             "layout": {
               "type": "column",
-              "spacing": 8,
+              "spacing": 10,
               "items": [
                 {
                   "widget": "BarMeter",
@@ -1426,22 +1976,45 @@
                   "maximum": 100,
                   "unit": "%",
                   "value": 12
+                },
+                {
+                  "widget": "BarMeter",
+                  "name": "period",
+                  "text": "周期",
+                  "maximum": 100,
+                  "unit": "%",
+                  "value": 100
                 }
               ]
             }
           },
           {
             "title": "判定",
-            "size": 150,
+            "size": 230,
             "layout": {
-              "type": "row",
+              "type": "column",
+              "spacing": 10,
               "items": [
                 {
                   "widget": "VerdictPanel",
                   "name": "verdict",
                   "title": "脉冲质量",
                   "verdict": "ok",
-                  "stretch": 1
+                  "stretch": 1,
+                  "calls": [
+                    [
+                      "setOkCount",
+                      [
+                        186
+                      ]
+                    ],
+                    [
+                      "setNgCount",
+                      [
+                        4
+                      ]
+                    ]
+                  ]
                 }
               ]
             }
@@ -1451,21 +2024,21 @@
     },
     {
       "name": "tray_shell",
-      "desc": "托盘小工具：托盘图标 + 托盘菜单 + 隐藏主窗，tray_base 那种常驻架构",
+      "desc": "托盘小工具：托盘图标 + 托盘菜单 + 隐藏主窗 + mini 趋势，tray_base 那种常驻架构",
       "spec": {
         "version": 2,
         "shell": "tray",
         "title": "采集助手",
-        "subtitle": "常驻托盘",
+        "subtitle": "常驻托盘 · 轻量监控",
         "size": [
           520,
-          340
+          430
         ],
         "footer": {
           "left": "常驻 · 点击托盘图标显示"
         },
         "tray": {
-          "tooltip": "声学采集 · 待机",
+          "tooltip": "声学采集 · 运行中",
           "icon": "HEART",
           "actions": [
             {
@@ -1494,8 +2067,8 @@
             {
               "widget": "StatusLamp",
               "name": "lamp",
-              "text": "采集服务",
-              "state": "idle"
+              "text": "采集服务 · 运行中",
+              "state": "run"
             },
             {
               "widget": "BarMeter",
@@ -1510,10 +2083,16 @@
               "name": "uptime",
               "title": "本次运行",
               "target": 3600.0,
-              "min_height": 78
+              "min_height": 92
             },
             {
-              "type": "stretch"
+              "widget": "TrendChart",
+              "name": "mini",
+              "channels": [
+                "输入 dB"
+              ],
+              "min_height": 110,
+              "stretch": 1
             }
           ]
         }
@@ -1523,7 +2102,7 @@
       "name": "absolute_canvas",
       "desc": "自由摆放：x / y / width / height 就是像素，tools/designer.py 存出来的就是这种",
       "spec": {
-        "version": 1,
+        "version": 2,
         "shell": "panel",
         "title": "自由画布",
         "subtitle": "Designer 产物",

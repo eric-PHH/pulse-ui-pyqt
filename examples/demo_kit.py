@@ -105,6 +105,9 @@ def grab(widget: QWidget, path: str, ticks: int = 1):
 
     demo 里有没有定时器都不影响：先让事件循环转几圈，把布局与淡入动画走完，
     再 ``render`` 到 QImage。不能用 offscreen 平台，那种模式下 drawText 不出字。
+
+    截图按物理像素出（``size * devicePixelRatio``），否则在 125%/150% 缩放的
+    Windows 上会被降采样，文字发虚——同一套模板在 pulsewidgets 侧是清晰的。
     """
     from PyQt5.QtCore import QThread
 
@@ -113,7 +116,10 @@ def grab(widget: QWidget, path: str, ticks: int = 1):
     for _ in range(30 + ticks * 6):
         QApplication.processEvents()
         QThread.msleep(12)
-    img = QImage(widget.size(), QImage.Format_ARGB32)
+    ratio = float(widget.devicePixelRatioF()) or 1.0
+    size = widget.size() * ratio
+    img = QImage(size, QImage.Format_ARGB32)
+    img.setDevicePixelRatio(ratio)
     img.fill(QColor(0, 0, 0, 0))
     widget.render(img)
     img.save(path)

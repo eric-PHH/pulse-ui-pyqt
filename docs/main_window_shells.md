@@ -48,6 +48,32 @@ toolbar.addToolBarWidget(StatusLamp('在线', LampState.OK), pushRight=True)
 `docs/templates.json` 里有九份成品模板（`host_three_pages` / `panel_station` / `menu_shell` /
 `toolbar_shell` / `dock_shell` / `studio_shell` / `tray_shell` / `absolute_canvas` / `minimal`），
 每份都能直接 `buildFromBlueprint` 跑起来，也能 `exportBlueprintPython` 导出源码。
+`examples/09_host_shell.py` 与 `examples/10_shells.py` 现在都**从这份 JSON 读 spec**，
+不再各自内嵌一份，改模板就等于改 demo。
+
+## 页面怎么排才像上位机：三段式
+
+卡片平铺进 grid 是最容易「一眼不像上位机」的排法：右下半屏空、内容挤在上半、脉冲被卡边裁掉。
+现成模板统一按三条带排：
+
+| 带 | 放什么 | 尺寸 |
+| --- | --- | --- |
+| KPI 条 | 产线状态（`SignalTower` + 灯）/ 良品率（`PulseRing`）/ 单件节拍（`CycleTimer`） | 每张卡 `min_height` 170~180；卡里放 `PulseTrain` 要 112 |
+| 主区 | 波形或趋势 `stretch 3`，右列判定 / 负载 `stretch 1` | 判定、负载每张 `min_height` 170~190 |
+| 状态条 | 一句话状态 + 版本或时钟 | 走 `footer`，不占页面空间 |
+
+卡片内可以直接写布局键（和 widget 项同一套）：
+
+```python
+{'card': {'title': '实时趋势', 'stretch': 3, 'fill': True, 'min_height': 260,
+          'layout': {'type': 'column', 'items': [
+              {'widget': 'TrendChart', 'name': 'trend', 'series': ['振动 dB', '声压 dB'],
+               'min_value': -60, 'max_value': 0, 'stretch': 1}]}}}
+```
+
+`fill: True` 是必须的：默认内容顶对齐，卡片一高下半就空。`stretch` / `row_span` /
+`column_span` / `min_width` / `min_height` 写在卡片内层才生效——写在外层
+（`{'card': {...}, 'stretch': 2}`）会被静默忽略，这正是旧模板右侧空格、脉冲裁切的根因。
 
 ## 给 AI 读的说明书
 
@@ -63,11 +89,25 @@ toolbar.addToolBarWidget(StatusLamp('在线', LampState.OK), pushRight=True)
 - 停靠面板标题条是自绘 `QLabel`：QDockWidget 默认标题栏字号会被裁半个字。
 - 托盘壳 `start()` 之后才有托盘图标，`closeEvent` 默认只收进托盘，退出走托盘菜单或 `quitOnClose=True`。
 
+## 一份 JSON、两个包
+
+`docs/templates.json` 是由 `tools/export_templates.py` 生成的唯一源文件；`pulse-widgets`
+（PySide6 / MIT）那份副本由 `tools/sync_templates.py` 派生，只改 `generated_by` / `how_to`
+两个说明字段，`templates` 数组逐字一致，`--check` 可校验。所以「平替只换包名」不只是说控件 API，
+模板 spec 也完全通用：
+
+```bash
+python tools/export_templates.py      # 改模板后重生成
+python tools/sync_templates.py        # 同步到 pulse-widgets/docs/templates.json
+python tools/sync_templates.py --check
+```
+
 ## 校验
 
 ```bash
 python tools/smoke_test_pulseui.py        # 43 构造 + 60 渲染（含七壳 × 两主题）
 python tools/smoke_test_demos.py          # 14 个 demo 真渲染
 python tools/export_templates.py --check  # templates.json 是否过期
+python tools/sync_templates.py --check    # 两个仓的模板 spec 是否走散
 python examples/10_shells.py --which dock # 单个壳实跑
 ```

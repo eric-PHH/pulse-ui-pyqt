@@ -93,7 +93,10 @@ src = exportBlueprintPython(spec)        # 或导成可直接运行的纯 Python
 
 - `docs/templates.json` 是给机器读的清单：37 个控件的反射签名 + 九份成品模板
   （导航分页 / 单页 / 菜单栏 / 工具栏 / 可停靠 / 编辑器 / 托盘 / 自由画布 / 最小），
+  九份都按上位机**三段式**排（KPI 条 → 主区波形/趋势 + 判定/负载 → 状态条），
   `python tools/export_templates.py --check` 可校验是否过期；
+- 同一份 JSON 也是 `pulse-widgets`（PySide6 / MIT）那份模板的源：
+  `python tools/sync_templates.py` 派生、`--check` 校验两边没走散，模板级也是"只换包名";
 - `docs/skills/main-window-shells/SKILL.md` 是写给 AI 的选型与抄用说明书（含各壳 API 与蓝图键）；
 - `tools/designer.py` 可视化摆界面，存出来的 `absolute` 蓝图既能直接跑也能导代码。
 
