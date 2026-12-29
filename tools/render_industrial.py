@@ -17,8 +17,9 @@ from PyQt5.QtGui import QPixmap
 from PyQt5.QtWidgets import (QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel,
                              QVBoxLayout, QWidget)
 
-from pulseui import (BarMeter, DialGauge, LampState, SignalTower, StatusLamp, TankGauge,
-                     Theme, TrendChart, setTheme)
+from pulseui import (BarMeter, CycleTimer, DialGauge, LampState, LevelMeter, SignalTower,
+                     SpectrumBars, StatusLamp, TankGauge, Theme, TrendChart, VerdictPanel,
+                     setTheme)
 
 
 def section(title):
@@ -107,6 +108,39 @@ def buildPage():
         bars.addWidget(bar)
     bars.addStretch(1)
     row.addLayout(bars, 1)
+    outer.addLayout(row)
+
+    # 电平 / 频谱
+    outer.addWidget(section('电平表（分段 LED / 峰值保持 / OVL）/ 频谱柱（dB 网格 / 峰值线）'))
+    row = QHBoxLayout()
+    row.setSpacing(20)
+    meter = LevelMeter('MIC 1', -60, 0, 'dB', channels=2)
+    meter.setValues(-26.0, -11.5)
+    meter.setFixedSize(215, 200)
+    spec = SpectrumBars(minimum=-60, maximum=0)
+    spec.setPeakVisible(True)
+    spec.setValues(-46, -38, -31, -27, -30, -34, -39, -44, -52, -58)
+    spec.setFixedSize(300, 200)
+    row.addWidget(meter)
+    row.addWidget(spec)
+    row.addStretch(1)
+    outer.addLayout(row)
+
+    # 判定 / 节拍
+    outer.addWidget(section('判定板（OK/NG 大字 + 计数 + 良率）/ 节拍计时（超目标转红）'))
+    row = QHBoxLayout()
+    row.setSpacing(20)
+    verdict = VerdictPanel('外观检测')
+    verdict.setOkCount(128)
+    verdict.setNgCount(3)
+    verdict.setVerdict(True)
+    verdict.setFixedSize(215, 150)
+    timer = CycleTimer('单件节拍', target=12.0)
+    timer.setElapsed(13.4)
+    timer.setFixedSize(210, 120)
+    row.addWidget(verdict)
+    row.addWidget(timer)
+    row.addStretch(1)
     outer.addLayout(row)
 
     # 实时曲线

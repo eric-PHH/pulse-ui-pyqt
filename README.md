@@ -2,7 +2,7 @@
 
 ![social preview](docs/social_preview.png)
 
-一套自绘的现代扁平风格 PyQt5 控件库：120 余个源模块、6 个工业控件、43 个代表控件可稳定构造函数化，
+一套自绘的现代扁平风格 PyQt5 控件库：120 余个源模块、10 个工业控件、43 个代表控件可稳定构造函数化，
 图标全部是自绘单色 SVG，样式表也在仓库里可改。
 
 > A self-drawn, modern flat-style widget library for PyQt5. All 413 icons and every
@@ -114,7 +114,7 @@ from pulseui.icons.icon import PulseIcon, recolorSvg
 
 ## 工业控件
 
-工位看板、设备面板这类界面要的是"一眼看清状态"，所以加了 6 个纯自绘的工业件，
+工位看板、设备面板这类界面要的是"一眼看清状态"，所以加了 10 个纯自绘的工业件，
 全部跟随浅色/深色主题、不新增依赖和资源文件：
 
 ![industrial light](tools/industrial_light.png)
@@ -131,9 +131,14 @@ from pulseui.icons.icon import PulseIcon, recolorSvg
 | `TankGauge` | 竖直液位柱，越限转告警色 | `setValue()`、`setLowLimit()`、`setHighLimit()` |
 | `BarMeter` | 横向棒条 + 峰值记忆 + 阈值线 | `setValue()`、`setPeak()`、`setThreshold()` |
 | `TrendChart` | 多通道实时滚动曲线，Y 轴自适应 | `append(v, channel=0)`、`appendMany(v1, v2)` |
+| `LevelMeter` | 分段 LED 电平表（单/多通道），分区着色 + 峰值保持 + OVL | `setValue(v, channel=0)`、`setZones([...])`、`setValues(v1, v2)`、`clearPeak()` |
+| `SpectrumBars` | 1/3 倍频程频谱柱，dB 网格 + 峰值线 + 按电平着色 | `setValues(*v)`、`setBands([...])`、`setColorMode('level')`、`setPeakVisible(True)` |
+| `VerdictPanel` | OK/NG 大字判定板 + 计数 + 良率 + 闪烁 | `setVerdict(True)`、`increment(ok=True)`、`yieldRate()`、`reset()` |
+| `CycleTimer` | 节拍计时，超目标转红、顶部进度条 | `start()/stop()/reset()`、`setTarget(12.0)`、`isOvertime()` |
 
 ```python
-from pulseui import StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart
+from pulseui import (StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
+                     LevelMeter, SpectrumBars, VerdictPanel, CycleTimer, DEFAULT_ZONES)
 from pulseui import LampState, STATE_COLORS
 
 lamp = StatusLamp('主轴', LampState.RUN)
@@ -152,6 +157,22 @@ bar.setValue(63)
 
 trend = TrendChart(channels=['主轴振动', '进给电流'], timeWindow=8.0)
 trend.appendMany(52.0, 48.0)          # 每来一批数据调一次
+
+meter = LevelMeter('MIC 1', minimum=-60, maximum=0, unit='dB', channels=2)
+meter.setZones(DEFAULT_ZONES)         # -60~-12 绿 / -12~-6 黄 / -6~0 红
+meter.setValues(-26.0, -11.5)         # 双通道一次推，峰值自动记忆
+meter.clearPeak()
+
+spec = SpectrumBars(minimum=-60, maximum=0)
+spec.setPeakVisible(True)
+spec.setValues(-46, -38, -31, -27, -30, -34, -39, -44, -52, -58)
+
+verdict = VerdictPanel('外观检测')
+verdict.setVerdict(True)
+verdict.increment(ok=True)            # 计数 +1，yieldRate() 随之更新
+
+timer = CycleTimer('单件节拍', target=12.0)
+timer.start()                         # stop() 后 isOvertime() 判是否超节拍
 ```
 
 状态枚举跟着信息条用同一套语义色：`LampState.OFF / IDLE / RUN / OK / WARNING / ERROR`，
@@ -203,7 +224,7 @@ pulseui/
 │  ├─ nav/         导航栏、导航面板、分段控件
 │  ├─ settings/    设置卡片
 │  ├─ datetime/    日历、时间选择
-│  ├─ industrial/  状态灯、信号灯塔、指针表、液位、棒条、实时曲线
+│  ├─ industrial/  状态灯、信号灯塔、指针表、液位、棒条、实时曲线、电平表、频谱柱、判定板、节拍计时
 │  └─ media/       音频、视频、播放器
 ├─ window/      主窗口、堆叠窗口、无边框窗口
 └─ _rc/         编译后的资源包
@@ -218,7 +239,7 @@ tools/          图标生成、资源编译、结构迁移、冒烟测试、demo
 ## 验证
 
 ```bash
-python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 6 个工业控件 × 2 主题的真渲染
+python tools/smoke_test_pulseui.py     # 43 个控件的构造/显示，外加 10 个工业控件 × 2 主题的真渲染
 python tools/render_gallery.py         # 出浅色/深色实机截图，并检查 194×2 个图标非空
 python tools/render_industrial.py      # 出工业控件浅色/深色对照图
 python tools/smoke_test_demos.py       # 4 个示例 demo：建窗、跑 20 次心跳、真渲染
@@ -226,7 +247,7 @@ python tools/render_demos.py           # 重出 examples/screenshots 里的四�
 python tools/make_social_preview.py    # 重出 docs/social_preview.png
 ```
 
-当前状态：`compileall` 通过、`import pulseui` 导出 331 个符号、冒烟 43/43 通过、工业控件 12/12 渲染通过。
+当前状态：`compileall` 通过、`import pulseui` 导出 340 个符号、冒烟 43/43 通过、工业控件 20/20 渲染通过。
 
 ## 许可证
 

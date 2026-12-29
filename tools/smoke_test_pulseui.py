@@ -68,6 +68,10 @@ INDUSTRIAL = [
     ('TankGauge', lambda: ui.TankGauge('料位', minimum=0, maximum=500, unit='kg'), (100, 210)),
     ('BarMeter', lambda: ui.BarMeter('负载', minimum=0, maximum=100, unit='%'), (260, 30)),
     ('TrendChart', lambda: ui.TrendChart(channels=['A', 'B']), (420, 200)),
+    ('LevelMeter', lambda: ui.LevelMeter('MIC 1', -60, 0, 'dB', channels=2), (200, 190)),
+    ('SpectrumBars', lambda: ui.SpectrumBars(), (280, 190)),
+    ('VerdictPanel', lambda: ui.VerdictPanel('外观检测'), (220, 140)),
+    ('CycleTimer', lambda: ui.CycleTimer('单件节拍', target=12.0), (220, 110)),
 ]
 
 win = QWidget()
