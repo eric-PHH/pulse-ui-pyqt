@@ -324,7 +324,7 @@ class Designer(QMainWindow):
         layout.addStretch(1)
 
         self.shellBox = ComboBox()
-        self.shellBox.addItems(['host', 'panel'])
+        self.shellBox.addItems(['host', 'panel', 'menu', 'toolbar', 'dock', 'studio', 'tray'])
         self.shellBox.setFixedWidth(96)
         layout.addWidget(CaptionLabel('壳'))
         layout.addWidget(self.shellBox)

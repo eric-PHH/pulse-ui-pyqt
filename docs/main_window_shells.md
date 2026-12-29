@@ -1,0 +1,73 @@
+# 主窗体结构：七种壳怎么选、怎么填、怎么让 AI 抄
+
+控件解决「单个部件长什么样」，壳解决「整块界面怎么搭」。这里把七种主窗体结构摆在一起，
+选一种，然后把页面 / 面板 / 命令填进去就行，不用从 `QMainWindow` 开始拼。
+
+| 壳 | 长什么样 | 什么时候用 |
+| --- | --- | --- |
+| `HostShell` | 左侧导航 + 分页 + 页头命令条 + 状态条 | 总览 / 工位 / 参数分页的上位机 |
+| `PanelShell` | 页头 + 单块内容区 | 一工位一窗口的检测站，或嵌进别人界面 |
+| `MenuShell` | 顶部菜单（文件 / 视图 / 帮助）+ 分页 | 传统桌面程序、需要菜单项 |
+| `ToolBarShell` | 顶部图标动作条，右端可挂下拉 / 搜索框 | 图标动作多、操作要一眼看到 |
+| `DockShell` | 中央标签页 + 四向可拖动停靠面板 | 多面板工作台（VS / Qt Creator） |
+| `StudioShell` | 左工具箱 + 选项条 + 画布 + 右侧面板列 | 编辑器、波形标注、剪辑软件 |
+| `TrayShell` | 托盘图标 + 托盘菜单 + 关窗收托盘 | 常驻后台的小工具（tray_base 架构） |
+
+七个壳都是 `QMainWindow` 子类，共享 `_ShellMixin` 那套页头 / 状态条 / 控件注册表：
+
+```python
+from pulseui import (DockShell, HostShell, MenuShell, PanelShell, StudioShell,
+                     ToolBarShell, TrayShell, LampState, PulseIcon)
+
+host = HostShell('声学检测上位机', '线体 A · 三工位', footer={'left': '就绪', 'clock': True})
+host.addCommand('开始采集', on_start, primary=True, icon=PulseIcon.PLAY)
+host.addPage('overview', page, '总览', 'HOME')
+
+toolbar = ToolBarShell('产线监视', '线体 A', footer={'left': '就绪'})
+toolbar.addTool(PulseIcon.PLAY, on_start, '开始采集', checkable=True, name='start')
+toolbar.addSeparator()
+toolbar.addToolBarWidget(StatusLamp('在线', LampState.OK), pushRight=True)
+```
+
+## 实机效果
+
+上面 09 那张是 `HostShell`，下面五张分别是菜单栏、工具栏、可停靠、编辑器式、托盘：
+
+![menu](../examples/screenshots/10_menu_shell.png)
+![toolbar](../examples/screenshots/11_toolbar_shell.png)
+![dock](../examples/screenshots/12_dock_shell.png)
+![studio](../examples/screenshots/13_studio_shell.png)
+![tray](../examples/screenshots/14_tray_shell.png)
+
+## 三种用法
+
+1. **手写**：继承某个壳，`addPage` / `addDock` / `addPanel` 一个个填（`examples/09`、`examples/10`）；
+2. **蓝图**：一份 JSON 直接建整窗 —— `buildFromBlueprint(spec)`，`spec['shell']` 选七种之一；
+3. **导代码**：`exportBlueprintPython(spec)` 生成可直接运行的 `.py`，再手工改业务。
+
+`docs/templates.json` 里有九份成品模板（`host_three_pages` / `panel_station` / `menu_shell` /
+`toolbar_shell` / `dock_shell` / `studio_shell` / `tray_shell` / `absolute_canvas` / `minimal`），
+每份都能直接 `buildFromBlueprint` 跑起来，也能 `exportBlueprintPython` 导出源码。
+
+## 给 AI 读的说明书
+
+`docs/skills/main-window-shells/SKILL.md` 是写给 AI 的版本：选型表 + 每个壳的 API 全量签名 +
+蓝图键含义 + 布局小语言 + 踩过的坑（图标传字符串会空、路由名别和控件名撞、QDockWidget 标题会裁字…）。
+把这份文件和 `docs/templates.json` 一起丢给模型，它就能按你的界面描述直接产出可跑的主窗体。
+
+## 设计约定
+
+- **页头** `ShellHeader`：标题 / 副标题 / 状态灯 / 命令按钮；**状态条** `ShellFooter`：左一句话状态，右版本号或时钟。
+- 底色刷 `#eef0f3` / `#1c1c1c`，默认不开 Mica（上位机不该跟着壁纸变）；要云母按需 `mica=True`（HostShell）。
+- 所有壳都注册控件名：蓝图里写 `name`，代码里 `shell.widget('名字')` 取回，业务逻辑只碰这一个入口。
+- 停靠面板标题条是自绘 `QLabel`：QDockWidget 默认标题栏字号会被裁半个字。
+- 托盘壳 `start()` 之后才有托盘图标，`closeEvent` 默认只收进托盘，退出走托盘菜单或 `quitOnClose=True`。
+
+## 校验
+
+```bash
+python tools/smoke_test_pulseui.py        # 43 构造 + 60 渲染（含七壳 × 两主题）
+python tools/smoke_test_demos.py          # 14 个 demo 真渲染
+python tools/export_templates.py --check  # templates.json 是否过期
+python examples/10_shells.py --which dock # 单个壳实跑
+```

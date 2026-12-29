@@ -28,6 +28,11 @@ DEMOS = [
     ('07_scope_station', 'ScopeStation', 'light', '07_scope_station.png'),
     ('08_trigger_capture', 'TriggerCapture', 'light', '08_trigger_capture.png'),
     ('09_host_shell', 'HostShellDemo', 'light', '09_host_shell.png'),
+    ('10_shells', 'MenuShellDemo', 'light', '10_menu_shell.png'),
+    ('10_shells', 'ToolBarDemo', 'light', '11_toolbar_shell.png'),
+    ('10_shells', 'DockShellDemo', 'light', '12_dock_shell.png'),
+    ('10_shells', 'StudioShellDemo', 'light', '13_studio_shell.png'),
+    ('10_shells', 'TrayShellDemo', 'light', '14_tray_shell.png'),
 ]
 
 OUT = os.path.join(ROOT, 'examples', 'screenshots')

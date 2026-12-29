@@ -28,6 +28,11 @@ DEMOS = [
     ('07_scope_station', 'ScopeStation', 'light'),
     ('08_trigger_capture', 'TriggerCapture', 'light'),
     ('09_host_shell', 'HostShellDemo', 'light'),
+    ('10_shells', 'MenuShellDemo', 'light'),
+    ('10_shells', 'ToolBarDemo', 'light'),
+    ('10_shells', 'DockShellDemo', 'light'),
+    ('10_shells', 'StudioShellDemo', 'light'),
+    ('10_shells', 'TrayShellDemo', 'light'),
 ]
 
 

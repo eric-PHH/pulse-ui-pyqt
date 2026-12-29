@@ -27,11 +27,16 @@ from ..icons.icon import PulseIcon
 from ..theme.style_sheet import Theme, setTheme
 from ..widgets.basic.button import (PrimaryPushButton, PushButton, ToolButton,
                                     TransparentPushButton)
+from ..widgets.basic.check_box import CheckBox
 from ..widgets.basic.combo_box import ComboBox
 from ..widgets.basic.label import (BodyLabel, CaptionLabel, LargeTitleLabel, StrongBodyLabel,
                                    SubtitleLabel, TitleLabel)
 from ..widgets.basic.line_edit import LineEdit, SearchLineEdit
+from ..widgets.basic.progress_bar import ProgressBar
+from ..widgets.basic.progress_ring import ProgressRing
 from ..widgets.basic.slider import Slider
+from ..widgets.basic.spin_box import SpinBox
+from ..widgets.basic.switch_button import SwitchButton
 from ..widgets.container.card_widget import HeaderCardWidget, SimpleCardWidget
 from ..widgets.container.table_view import TableWidget
 from ..widgets.industrial.bar_meter import BarMeter
@@ -50,6 +55,18 @@ from ..widgets.pulse.ring import PulseRing
 from ..widgets.pulse.scope import WaveScope
 from ..widgets.pulse.train import PulseTrain
 from .shell import HostShell, PanelShell, _state
+from .shells import DockShell, MenuShell, StudioShell, ToolBarShell, TrayShell
+
+#: 六种壳：蓝图 ``spec['shell']`` 的取值与一句话用途（schema 里原样给 AI）。
+SHELLS = {
+    'host': '多页上位机：左侧导航 + 页头 + 页面栈 + 状态条，适合总览/工位/参数分页',
+    'panel': '单页工位面板：页头 + 内容区 + 状态条，无导航，适合一工位一窗口',
+    'menu': '菜单栏主窗体：顶部菜单 + 页头 + 页面栈 + 状态条，传统桌面上位机',
+    'toolbar': '工具栏主窗体：顶部图标动作 + 页头 + 页面栈 + 状态条，右端可挂下拉框',
+    'dock': '可停靠工作台：中央标签页 + 四周停靠面板，VS / Qt Creator 式多面板布局',
+    'studio': '编辑器式：左侧工具箱 + 中央画布 + 右侧面板列 + 顶部工具选项条',
+    'tray': '托盘小工具：常驻托盘 + 主窗显示/隐藏 + 托盘菜单 + 系统通知',
+}
 
 #: 蓝图允许引用的控件白名单；加控件只改这张表，schema / build / export 自动跟上。
 WIDGETS = {
@@ -67,6 +84,11 @@ WIDGETS = {
     'SearchLineEdit': SearchLineEdit,
     'ComboBox': ComboBox,
     'Slider': Slider,
+    'CheckBox': CheckBox,
+    'SwitchButton': SwitchButton,
+    'SpinBox': SpinBox,
+    'ProgressBar': ProgressBar,
+    'ProgressRing': ProgressRing,
     'TableWidget': TableWidget,
     'SimpleCardWidget': SimpleCardWidget,
     'HeaderCardWidget': HeaderCardWidget,
@@ -91,6 +113,14 @@ WIDGETS = {
 HINTS = {
     'StatusLamp': {'state': 'run / ok / warning / error / idle / off；text 是灯旁的说明'},
     'SignalTower': {'red': '布尔', 'amber': '布尔', 'green': '布尔', 'buzzer': '布尔'},
+    'CheckBox': {'checked': '布尔，等价于 setChecked'},
+    'SwitchButton': {'checked': '布尔，等价于 setChecked'},
+    'SpinBox': {'value': 'setValue；minimum / maximum 也是构造后可设的键'},
+    'ProgressBar': {'value': '0..100，setValue'},
+    'ProgressRing': {'value': '0..100，setValue'},
+    'ComboBox': {'items': "不要直接写 items，用 calls: [['addItems', [['A', 'B']]]]"},
+    'TableWidget': {'calls': "先用 calls 建表：['setColumnCount', [3]]、"
+                              "['setHorizontalHeaderLabels', [['通道', '增益', '阈值']]]"},
     'BarMeter': {'value': 'setValue，0..maximum'},
     'DialGauge': {'value': 'setValue，0..maximum'},
     'TankGauge': {'value': 'setValue，0..maximum'},
@@ -152,11 +182,8 @@ def widgetSpecs() -> dict:
 def schema() -> dict:
     """机器可读的界面清单：给 AI 直接读，不用看界面。"""
     return {
-        'version': 1,
-        'shells': {
-            'host': '多页上位机：左侧导航 + 页头 + 页面栈 + 状态条，适合总览/工位/参数分页',
-            'panel': '单页工位面板：页头 + 内容区 + 状态条，无导航，适合一工位一窗口',
-        },
+        'version': 2,
+        'shells': SHELLS,
         'layouts': {
             'row': '横排，items 依次放，可给 stretch',
             'column': '竖排，items 依次放，可给 stretch',
@@ -173,13 +200,12 @@ def schema() -> dict:
             'width/height/min_*/max_*': '尺寸，单位 px',
         },
         'spec': {
-            'version': 1,
-            'shell': 'host | panel',
-            'title': '窗口标题',
+            'version': 2,
+            'shell': 'host | panel | menu | toolbar | dock | studio | tray',
+            'title': '窗口标题（托盘壳里是主窗标题）',
             'subtitle': '页头副标题',
             'size': '[宽, 高]',
             'theme': 'light | dark',
-            'mica': '布尔，Win11 云母背景，默认 false',
             'state': '页头状态灯：off/idle/run/ok/warning/error',
             'footer': {'left': '状态文本', 'right': '版本号', 'clock': 'true 显示时钟'},
             'commands': [{'text': '按钮文字', 'primary': True, 'icon': 'PLAY',
@@ -187,6 +213,17 @@ def schema() -> dict:
             'pages': [{'route': 'overview', 'title': '总览', 'icon': 'HOME',
                        'layout': '<布局>'}],
             'layout': 'panel 专用：顶层内容布局',
+            'menus': 'menu 壳专用：[{title, actions: [{text, command, shortcut, checkable}]}]',
+            'toolbar': 'toolbar 壳专用：[{icon, tooltip, command, checkable}]，'
+                       '{"separator": true} 插竖分隔线',
+            'icon_size': 'toolbar 壳专用：工具栏图标像素，默认 18',
+            'docks': 'dock 壳专用：[{area: left|right|bottom|top, title, size, name, layout}]',
+            'tools': 'studio 壳专用：[{icon, tooltip, command, checkable}]（左侧工具箱）',
+            'options_bar': 'studio 壳专用：顶部选项条布局；toolbar 壳里变工具栏右端控件条',
+            'canvas': 'studio 壳专用：{layout}，中央画布内容',
+            'panels': 'studio 壳专用：[{title, size, name, layout}]（右侧面板列）',
+            'tray': 'tray 壳专用：{tooltip, icon, quit_on_close, actions: [{text, command}]}',
+            'main': 'tray 壳专用：{layout}，主窗内容',
         },
         'widgets': widgetSpecs(),
         'example': EXAMPLE,
@@ -402,17 +439,74 @@ def _pageBody(spec: dict, shell, margins: int = 12):
 
 
 def populate(shell, spec: dict):
-    """把蓝图里的命令、页面、尺寸灌进一个已建好的壳（HostShell / PanelShell）。"""
+    """把蓝图里的命令、页面、菜单、停靠面板、工具箱、托盘动作灌进一个已建好的壳。"""
     for command in spec.get('commands', []):
         shell.addCommand(command.get('text', ''), None,
                          bool(command.get('primary', False)),
                          _pulseIcon(command['icon']) if command.get('icon') else None,
                          command.get('command', ''))
 
+    # 菜单壳：先把菜单栏立起来，动作的槽由业务层自己接
+    for menu in spec.get('menus', []) if hasattr(shell, 'addMenu') else []:
+        qmenu = shell.addMenu(menu.get('title', ''))
+        for action in menu.get('actions', []):
+            shell.addMenuAction(qmenu, action.get('text', ''), None,
+                                action.get('shortcut', ''),
+                                bool(action.get('checkable', False)),
+                                bool(action.get('separator', False)),
+                                action.get('command', ''))
+
     for page in spec.get('pages', []):
         layout = page.get('layout', {'type': 'column'})
         shell.addPage(page.get('route', ''), _pageBody(layout, shell),
                       page.get('title', ''), page.get('icon', 'HOME'))
+
+    # 工具栏壳：一排图标动作（``separator`` 为真时插竖分隔线）
+    for tool in spec.get('toolbar', []):
+        if tool.get('separator') or tool.get('text') == '-':
+            shell.addSeparator()
+            continue
+        shell.addTool(tool.get('icon', 'HOME'), None, tool.get('tooltip', ''),
+                      bool(tool.get('checkable', False)), tool.get('command', ''))
+
+    # 停靠壳：四周的可停靠面板
+    for dock in spec.get('docks', []) if hasattr(shell, 'addDock') else []:
+        body = _pageBody(dock.get('layout', {'type': 'column'}), shell, margins=0)
+        shell.addDock(dock.get('area', 'right'), dock.get('title', ''), body,
+                      dock.get('size'), dock.get('name', ''))
+
+    # 编辑器壳：工具箱 -> 选项条 -> 画布 -> 右侧面板
+    for tool in spec.get('tools', []) if hasattr(shell, 'addTool') else []:
+        shell.addTool(tool.get('icon', 'HOME'), None, tool.get('tooltip', ''),
+                      bool(tool.get('checkable', False)), tool.get('command', ''))
+    if spec.get('options_bar'):
+        body = _pageBody(spec['options_bar'], shell, margins=0)
+        if hasattr(shell, 'setOptionsBar'):
+            shell.setOptionsBar(body)
+        elif hasattr(shell, 'addToolBarWidget'):     # 工具栏壳：右端挂一排控件
+            shell.addToolBarWidget(body, pushRight=True)
+    if spec.get('canvas'):
+        shell.setCanvas(_pageBody(spec['canvas'], shell, margins=0))
+    for panel in spec.get('panels', []) if hasattr(shell, 'addPanel') else []:
+        body = _pageBody(panel.get('layout', {'type': 'column'}), shell, margins=0)
+        shell.addPanel(panel.get('title', ''), body, panel.get('size'), panel.get('name', ''))
+
+    # 托盘壳：主窗内容 + 托盘菜单
+    tray = spec.get('tray', {})
+    if tray and hasattr(shell, 'addTrayAction'):
+        if tray.get('tooltip'):
+            shell.setToolTip(tray['tooltip'])
+        if tray.get('icon'):
+            shell.setTrayIcon(_pulseIcon(tray['icon']))
+        for action in tray.get('actions', []):
+            shell.addTrayAction(action.get('text', ''), None,
+                                bool(action.get('checkable', False)),
+                                bool(action.get('separator', False)),
+                                action.get('command', ''))
+        if tray.get('show_main', True) is False:
+            shell.hideWindow()
+    if spec.get('main') and hasattr(shell, 'setMainWidget'):
+        shell.setMainWidget(_pageBody(spec['main'], shell, margins=0))
 
     size = spec.get('size')
     if size:
@@ -421,7 +515,7 @@ def populate(shell, spec: dict):
 
 
 def build(spec: dict, parent=None):
-    """按蓝图建窗口，返回 ``HostShell`` / ``PanelShell`` 实例。"""
+    """按蓝图建窗口，返回对应壳的实例。"""
     if spec.get('theme'):
         setTheme(Theme.DARK if spec['theme'] == 'dark' else Theme.LIGHT)
 
@@ -429,14 +523,32 @@ def build(spec: dict, parent=None):
     subtitle = spec.get('subtitle', '')
     footer = spec.get('footer', {})
     state = _state(spec['state']) if isinstance(spec.get('state'), str) else LampState.OFF
+    kind = spec.get('shell', 'host')
 
-    if spec.get('shell', 'host') == 'host':
+    if kind == 'host':
         shell = HostShell(title, subtitle, parent, mica=bool(spec.get('mica', False)),
                           footer=footer, state=state)
-    else:
+    elif kind == 'panel':
         shell = PanelShell(title, subtitle, parent, footer=footer, state=state, margins=12)
         if spec.get('layout'):
             shell.setBody(_pageBody(spec['layout'], shell, margins=0))
+    elif kind == 'menu':
+        shell = MenuShell(title, subtitle, parent, footer=footer, state=state)
+    elif kind == 'toolbar':
+        shell = ToolBarShell(title, subtitle, parent, footer=footer, state=state,
+                             iconSize=int(spec.get('icon_size', 18)))
+    elif kind == 'dock':
+        shell = DockShell(title, subtitle, parent, footer=footer, state=state)
+    elif kind == 'studio':
+        shell = StudioShell(title, subtitle, parent, footer=footer, state=state,
+                            toolWidth=int(spec.get('tool_width', 46)),
+                            panelWidth=int(spec.get('panel_width', 280)))
+    elif kind == 'tray':
+        shell = TrayShell(title, subtitle, parent, footer=footer, state=state,
+                          tooltip=spec.get('tray', {}).get('tooltip', ''),
+                          quitOnClose=bool(spec.get('tray', {}).get('quit_on_close', False)))
+    else:
+        raise ValueError('unknown shell: %r' % kind)
 
     return populate(shell, spec)
 
@@ -619,17 +731,61 @@ def _usedWidgets(spec: dict) -> set:
             elif item.get('widget'):
                 used.add(item['widget'])
 
+    layouts = []
     if spec.get('layout'):
-        walk(spec['layout'])
+        layouts.append(spec['layout'])
     for page in spec.get('pages', []):
-        walk(page.get('layout', {}))
+        layouts.append(page.get('layout', {}))
+    for dock in spec.get('docks', []):
+        layouts.append(dock.get('layout', {}))
+    for panel in spec.get('panels', []):
+        layouts.append(panel.get('layout', {}))
+    for key in ('options_bar', 'canvas', 'main'):
+        if spec.get(key):
+            layouts.append(spec[key])
+    for layout in layouts:
+        walk(layout)
     return used
+
+
+_SHELL_CLASS = {
+    'host': 'HostShell',
+    'panel': 'PanelShell',
+    'menu': 'MenuShell',
+    'toolbar': 'ToolBarShell',
+    'dock': 'DockShell',
+    'studio': 'StudioShell',
+    'tray': 'TrayShell',
+}
+
+
+def _handlers(spec: dict) -> list:
+    """导出代码里要留空的槽：命令按钮、菜单动作、工具箱、托盘动作。"""
+    items = []
+    for i, command in enumerate(spec.get('commands', [])):
+        items.append((command.get('command', 'cmd%d' % i), command.get('text', '')))
+    for menu in spec.get('menus', []):
+        for action in menu.get('actions', []):
+            if action.get('command'):
+                items.append((action['command'], action.get('text', '')))
+    for tool in spec.get('tools', []):
+        if tool.get('command'):
+            items.append((tool['command'], tool.get('tooltip', '')))
+    for tool in spec.get('toolbar', []):
+        if tool.get('command'):
+            items.append((tool['command'], tool.get('tooltip', '')))
+    for action in spec.get('tray', {}).get('actions', []):
+        if action.get('command'):
+            items.append((action['command'], action.get('text', '')))
+    return items
 
 
 def exportPython(spec: dict) -> str:
     """把蓝图翻成可直接运行的 Python 源码。"""
-    host = spec.get('shell', 'host') == 'host'
-    shellName = 'HostShell' if host else 'PanelShell'
+    kind = spec.get('shell', 'host')
+    shellName = _SHELL_CLASS.get(kind)
+    if shellName is None:
+        raise ValueError('unknown shell: %r' % kind)
     used = _usedWidgets(spec) | {shellName, 'PulseIcon', 'LampState'}
     names = sorted(used)
 
@@ -650,6 +806,16 @@ def exportPython(spec: dict) -> str:
             py.add(0, '                     %s%s' % (name, tail))
     py.add(0)
     py.add(0)
+
+    def holder(var, layout, margins=8):
+        """生成一个带布局的 QWidget 容器（dock / canvas / panel / tray 主窗都用它）。"""
+        py.add(2, '%s = QWidget()' % var)
+        py.add(2, '%s_lay = QVBoxLayout(%s)' % (var, var))
+        py.add(2, '%s_lay.setContentsMargins(%d, %d, %d, %d)'
+               % (var, margins, margins, margins, margins))
+        _emitLayout(layout or {'type': 'column'}, '%s_sub' % var, 2, py,
+                    attach='%s_lay' % var, stretch=1)
+        return var
 
     title = spec.get('title', '')
     subtitle = spec.get('subtitle', '')
@@ -675,7 +841,29 @@ def exportPython(spec: dict) -> str:
     if spec.get('commands'):
         py.add(2)
 
-    if not host and spec.get('layout'):
+    # 菜单（menu 壳）
+    for i, menu in enumerate(spec.get('menus', [])):
+        var = 'menu_%d' % i
+        py.add(2, 'self.%s = self.addMenu(%r)' % (var, menu.get('title', '')))
+        for action in menu.get('actions', []):
+            if action.get('separator') or action.get('text') == '-':
+                py.add(2, 'self.addMenuAction(self.%s, "+", separator=True)' % var)
+                continue
+            slot = 'self.on%s' % action['command'].capitalize() if action.get('command') else 'None'
+            args = ['self.%s' % var, repr(action.get('text', ''))]
+            if slot != 'None' or action.get('shortcut'):
+                args.append(slot)
+            if action.get('shortcut'):
+                args.append(repr(action['shortcut']))
+            elif action.get('checkable'):
+                args.append("''")
+            if action.get('checkable'):
+                args.append('checkable=True')
+            py.add(2, 'self.addMenuAction(%s)' % ', '.join(args))
+        py.add(2)
+
+    # panel 壳的顶层内容
+    if kind == 'panel' and spec.get('layout'):
         py.add(2, 'body = QWidget()')
         py.add(2, 'body_lay = QVBoxLayout(body)')
         py.add(2, 'body_lay.setContentsMargins(12, 12, 12, 12)')
@@ -683,25 +871,88 @@ def exportPython(spec: dict) -> str:
         py.add(2, 'self.setBody(body)')
         py.add(2)
 
-    for i, page in enumerate(spec.get('pages', [])):
-        route = page.get('route', 'page%d' % i)
-        py.add(2, '# 页面：%s' % (page.get('title') or route))
-        py.add(2, 'page_%s = QWidget()' % route)
-        py.add(2, 'page_%s_lay = QVBoxLayout(page_%s)' % (route, route))
-        py.add(2, 'page_%s_lay.setContentsMargins(12, 12, 12, 12)' % route)
-        _emitLayout(page.get('layout', {'type': 'column'}), 'page_%s_sub' % route, 2, py,
-                    attach='page_%s_lay' % route, stretch=1)
-        py.add(2, 'self.addPage(%r, page_%s, %r, %r)' % (
-            route, route, page.get('title', ''), page.get('icon', 'HOME')))
+    # 中央页面（host / menu / dock）
+    if kind in ('host', 'menu', 'toolbar', 'dock'):
+        for i, page in enumerate(spec.get('pages', [])):
+            route = page.get('route', 'page%d' % i)
+            py.add(2, '# 页面：%s' % (page.get('title') or route))
+            py.add(2, 'page_%s = QWidget()' % route)
+            py.add(2, 'page_%s_lay = QVBoxLayout(page_%s)' % (route, route))
+            py.add(2, 'page_%s_lay.setContentsMargins(12, 12, 12, 12)' % route)
+            _emitLayout(page.get('layout', {'type': 'column'}), 'page_%s_sub' % route, 2, py,
+                        attach='page_%s_lay' % route, stretch=1)
+            py.add(2, 'self.addPage(%r, page_%s, %r, %r)' % (
+                route, route, page.get('title', ''), page.get('icon', 'HOME')))
+            py.add(2)
+
+    # 停靠面板（dock 壳）
+    for i, dock in enumerate(spec.get('docks', [])):
+        var = holder('dock_%d' % i, dock.get('layout'))
+        py.add(2, 'self.addDock(%r, %r, %s, size=%r, name=%r)' % (
+            dock.get('area', 'right'), dock.get('title', ''), var,
+            dock.get('size'), dock.get('name', '')))
+        py.add(2)
+
+    # 工具栏动作（toolbar 壳）
+    for tool in spec.get('toolbar', []):
+        if tool.get('separator') or tool.get('text') == '-':
+            py.add(2, 'self.addSeparator()')
+            continue
+        slot = 'self.on%s' % tool['command'].capitalize() if tool.get('command') else 'None'
+        py.add(2, 'self.addTool(PulseIcon.%s, %s, %r, checkable=%r)' % (
+            (tool.get('icon') or 'HOME'), slot, tool.get('tooltip', ''),
+            bool(tool.get('checkable', False))))
+    if spec.get('toolbar'):
+        py.add(2)
+
+    # 工具箱 / 选项条 / 画布 / 右侧面板（studio 壳）
+    for tool in spec.get('tools', []) if kind == 'studio' else []:
+        slot = 'self.on%s' % tool['command'].capitalize() if tool.get('command') else 'None'
+        py.add(2, 'self.addTool(PulseIcon.%s, %s, %r, checkable=%r)' % (
+            (tool.get('icon') or 'HOME'), slot, tool.get('tooltip', ''),
+            bool(tool.get('checkable', False))))
+    if spec.get('options_bar'):
+        var = holder('options', spec['options_bar'])
+        if kind == 'toolbar':
+            py.add(2, 'self.addToolBarWidget(%s, pushRight=True)' % var)
+        else:
+            py.add(2, 'self.setOptionsBar(%s)' % var)
+    if kind == 'studio':
+        var = holder('canvas', spec.get('canvas'))
+        py.add(2, 'self.setCanvas(%s)' % var)
+    for i, panel in enumerate(spec.get('panels', [])):
+        var = holder('panel_%d' % i, panel.get('layout'))
+        py.add(2, 'self.addPanel(%r, %s, size=%r, name=%r)' % (
+            panel.get('title', ''), var, panel.get('size'), panel.get('name', '')))
+    if spec.get('tools') or spec.get('panels') or spec.get('options_bar'):
+        py.add(2)
+
+    # 托盘壳：托盘图标 / 动作 / 主窗
+    tray = spec.get('tray', {})
+    if tray:
+        if tray.get('icon'):
+            py.add(2, 'self.setTrayIcon(PulseIcon.%s)' % tray['icon'])
+        if tray.get('tooltip'):
+            py.add(2, 'self.setToolTip(%r)' % tray['tooltip'])
+        for action in tray.get('actions', []):
+            if action.get('separator') or action.get('text') == '-':
+                py.add(2, 'self.addTrayAction("+", separator=True)')
+                continue
+            slot = 'self.on%s' % action['command'].capitalize() if action.get('command') else 'None'
+            py.add(2, 'self.addTrayAction(%r, %s, checkable=%r)' % (
+                action.get('text', ''), slot, bool(action.get('checkable', False))))
+    if spec.get('main'):
+        var = holder('main_body', spec['main'])
+        py.add(2, 'self.setMainWidget(%s)' % var)
+    if tray or spec.get('main'):
         py.add(2)
 
     py.add(2, '# 业务逻辑就从这里接')
-    for i, command in enumerate(spec.get('commands', [])):
-        handler = 'on%s' % command.get('command', 'cmd%d' % i).capitalize()
+    for command_id, label in _handlers(spec):
         py.add(1, '')
-        py.add(1, 'def %s(self):' % handler)
-        py.add(2, '"""TODO: 接上「%s」的动作。"""' % command.get('text', ''))
-        py.add(2, 'self.setStatus(%r)' % ('%s → 待实现' % command.get('text', '')))
+        py.add(1, 'def on%s(self):' % command_id.capitalize())
+        py.add(2, '"""TODO: 接上「%s」的动作。"""' % label)
+        py.add(2, 'self.setStatus(%r)' % ('%s → 待实现' % label))
     py.add(1, '')
 
     py.add(0)
@@ -767,3 +1018,10 @@ EXAMPLE = {
         },
     ],
 }
+
+
+
+
+
+
+

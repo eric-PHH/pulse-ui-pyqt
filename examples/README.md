@@ -14,6 +14,7 @@
 | ![](screenshots/07_scope_station.png) | [`07_scope_station.py`](07_scope_station.py) | 工业示波器工位：双通道对拍、四路叠加、Vpp / RMS 读数、触发与电平 | 浅色 |
 | ![](screenshots/08_trigger_capture.png) | [`08_trigger_capture.py`](08_trigger_capture.py) | 触发捕获：T 0.45 触发线与穿越点、10 ms/格标尺、RUN / STOP、三种电平对照 | 浅色 |
 | ![](screenshots/09_host_shell.png) | [`09_host_shell.py`](09_host_shell.py) | 上位机骨架：HostShell 四页导航 + 页头命令条 + 状态条，整窗由一份蓝图搭出来 | 浅色 |
+| ![](screenshots/11_toolbar_shell.png) | [`10_shells.py`](10_shells.py) | 五种主窗体结构：MenuShell / ToolBarShell / DockShell / StudioShell / TrayShell，`--which` 单选 | 浅色 |
 
 ## 跑起来
 

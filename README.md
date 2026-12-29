@@ -45,14 +45,19 @@ from pulsewidgets import PushButton, PrimaryPushButton, SwitchButton, setTheme, 
 | **声学采集工位**（浅色）<br>Pulse 母题：进度环、采集站信标、触发串、判定与节拍 | **信号台**（浅色）<br>八种波形一屏对照 + 触发串 + 占空比 12% / 50% 对照 |
 | ![](examples/screenshots/07_scope_station.png) | ![](examples/screenshots/08_trigger_capture.png) |
 | **工业示波器工位**（浅色）<br>双通道对拍、四路叠加、Vpp / RMS 读数 | **触发捕获**（浅色）<br>T 0.45 触发线、10 ms/格标尺、RUN / STOP、三种电平对照 |
-| ![](examples/screenshots/09_host_shell.png) | |
-| **上位机主窗体骨架**（浅色）<br>`HostShell` 四页导航 + 页头命令条 + 状态条，整窗由一份蓝图搭出来 | |
+| ![](examples/screenshots/09_host_shell.png) | ![](examples/screenshots/10_menu_shell.png) |
+| **上位机主窗体骨架**（浅色）<br>`HostShell` 四页导航 + 页头命令条 + 状态条，整窗由一份蓝图搭出来 | **菜单栏主窗体**（浅色）<br>`MenuShell` 文件 / 视图 / 帮助 + 分页内容，传统桌面上位机 |
+| ![](examples/screenshots/11_toolbar_shell.png) | ![](examples/screenshots/12_dock_shell.png) |
+| **工具栏主窗体**（浅色）<br>`ToolBarShell` 图标动作条 + 右端通道下拉 / 搜索框 / 在线灯 | **可停靠工作台**（浅色）<br>`DockShell` 中央标签页 + 右通道参数 + 底部日志，VS 那种 |
+| ![](examples/screenshots/13_studio_shell.png) | ![](examples/screenshots/14_tray_shell.png) |
+| **编辑器式主窗体**（浅色）<br>`StudioShell` 工具箱 + 选项条 + 画布 + 右侧属性 / 判定面板 | **托盘常驻**（浅色）<br>`TrayShell` 托盘图标 + 托盘菜单 + 关窗只收托盘 |
 
 ```bash
 python examples/01_line_monitor.py        # 直接跑，会自己找仓库里的 pulseui
 python examples/08_trigger_capture.py     # 触发线、标尺、RUN / STOP
 python examples/09_host_shell.py          # 主窗体骨架 + 蓝图
-python tools/render_demos.py              # 重新生成上面九张图
+python examples/10_shells.py --which dock # 五种壳：menu / toolbar / dock / studio / tray
+python tools/render_demos.py              # 重新生成上面十四张图
 ```
 
 每个 demo 都配了同名 `.md`，讲清界面分区、每个控件用在哪、怎么换成自己的 PLC / MES 读数：
@@ -60,27 +65,39 @@ python tools/render_demos.py              # 重新生成上面九张图
 
 ## 主窗体骨架与蓝图
 
-控件解决"单个部件长什么样"，骨架解决"整块界面怎么搭"。三个入口都吃同一份 JSON 蓝图：
+控件解决"单个部件长什么样"，骨架解决"整块界面怎么搭"。七个壳、三个入口，全吃同一份 JSON 蓝图：
+
+| 壳 | 长什么样 | 什么时候用 |
+| --- | --- | --- |
+| `HostShell` | 左侧导航 + 分页 + 页头命令条 + 状态条 | 总览 / 工位 / 参数分页的上位机 |
+| `PanelShell` | 页头 + 单块内容区 | 一工位一窗口的检测站 |
+| `MenuShell` | 顶部菜单（文件 / 视图 / 帮助）+ 分页 | 传统桌面程序、需要菜单项 |
+| `ToolBarShell` | 顶部图标动作条，右端可挂下拉框 / 搜索框 | 图标动作多、操作要一眼看到 |
+| `DockShell` | 中央标签页 + 四向可拖动停靠面板 | 多面板工作台（VS / Qt Creator） |
+| `StudioShell` | 左工具箱 + 选项条 + 画布 + 右侧面板列 | 编辑器、波形标注、剪辑那种 |
+| `TrayShell` | 托盘图标 + 托盘菜单 + 关窗收托盘 | 常驻后台的小工具（tray_base 架构） |
 
 ```python
-from pulseui import HostShell, PanelShell, PulseIcon, buildFromBlueprint, exportBlueprintPython
+from pulseui import (DockShell, MenuShell, StudioShell, ToolBarShell, TrayShell,
+                     PulseIcon, buildFromBlueprint, exportBlueprintPython)
 
-host = HostShell('声学检测上位机', '线体 A · 三工位', footer={'left': '就绪', 'clock': True})
-host.addCommand('开始采集', on_start, primary=True, icon=PulseIcon.PLAY)
-host.addPage('overview', page, '总览', 'HOME')
-host.widget('load')                      # 蓝图里 name='load' 的那个控件
+toolbar = ToolBarShell('产线监视', '线体 A · 三通道', footer={'left': '就绪', 'clock': True})
+toolbar.addTool(PulseIcon.PLAY, on_start, '开始采集', checkable=True)
+toolbar.addSeparator()
+toolbar.addToolBarWidget(StatusLamp('在线', LampState.OK), pushRight=True)
+toolbar.addPage('overview', page, '总览', 'HOME')
 
-win = buildFromBlueprint(spec)           # 一份 JSON 直接建出整窗
+win = buildFromBlueprint(spec)           # 一份 JSON 直接建出整窗（spec['shell'] 选上面七种）
 src = exportBlueprintPython(spec)        # 或导成可直接运行的纯 Python
 ```
 
-- `HostShell`：导航 + 多页面栈 + 页头 + 状态条，适合总览 / 工位 / 参数分页；
-- `PanelShell`：页头 + 单块内容区，适合一工位一窗口；
-- `docs/templates.json` 是给机器读的清单：32 个控件的反射签名 + 三份成品模板（多页 / 单页 / 自由画布），
+- `docs/templates.json` 是给机器读的清单：37 个控件的反射签名 + 九份成品模板
+  （导航分页 / 单页 / 菜单栏 / 工具栏 / 可停靠 / 编辑器 / 托盘 / 自由画布 / 最小），
   `python tools/export_templates.py --check` 可校验是否过期；
+- `docs/skills/main-window-shells/SKILL.md` 是写给 AI 的选型与抄用说明书（含各壳 API 与蓝图键）；
 - `tools/designer.py` 可视化摆界面，存出来的 `absolute` 蓝图既能直接跑也能导代码。
 
-规范与设计说明：[docs/host_shell.md](docs/host_shell.md)。
+规范与设计说明：[docs/host_shell.md](docs/host_shell.md)、[docs/main_window_shells.md](docs/main_window_shells.md)。
 
 ![designer](docs/designer.png)
 

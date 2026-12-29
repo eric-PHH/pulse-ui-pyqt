@@ -85,9 +85,69 @@ INDUSTRIAL = [
     ('WaveScope TRIG', lambda: _triggerScope(), (360, 200)),
     ('HostShell', lambda: _hostShell(), (520, 360)),
     ('PanelShell', lambda: _panelShell(), (460, 320)),
+    ('MenuShell', lambda: _menuShell(), (560, 380)),
+    ('ToolBarShell', lambda: _toolBarShell(), (560, 360)),
+    ('DockShell', lambda: _dockShell(), (600, 400)),
+    ('StudioShell', lambda: _studioShell(), (640, 400)),
+    ('TrayShell', lambda: _trayShell(), (420, 320)),
     ('Blueprint HOST', lambda: _blueprintHost(), (520, 380)),
     ('Blueprint EXPORT', lambda: _blueprintExport(), (220, 30)),
 ]
+
+
+def _menuShell():
+    shell = ui.MenuShell('菜单栏上位机', '线体 B', footer={'left': '就绪', 'clock': True})
+    shell.addMenu('文件')
+    shell.addMenuAction('文件', '退出', None)
+    shell.addPage('main', QWidget(), '主界面', 'HOME')
+    assert shell.pages() == ['main'] and '文件' in shell.menus()
+    shell.goto('main')
+    return shell
+
+
+def _toolBarShell():
+    shell = ui.ToolBarShell('工具栏上位机', '工位 1', footer={'left': '就绪'})
+    action = shell.addTool(ui.PulseIcon.PLAY, None, '开始')
+    shell.addSeparator()
+    shell.addToolBarWidget(ui.CaptionLabel('CH1'))
+    shell.addPage('main', QWidget(), '主界面', 'HOME')
+    assert action is not None and len(shell.toolActions()) >= 1
+    assert len(shell.toolWidgets()) >= 1
+    return shell
+
+
+def _dockShell():
+    shell = ui.DockShell('停靠工作台', '线体 C', footer={'left': '就绪', 'clock': True})
+    shell.addPage('scope', QWidget(), '示波器')
+    shell.addDock('right', '通道参数', ui.BarMeter('增益', 0, 60, 'dB'), size=220)
+    shell.addDock('bottom', '运行日志', ui.CaptionLabel('12:00 启动'), size=90)
+    assert len(shell.docks()) == 2
+    shell.toggleDock('通道参数')
+    shell.toggleDock('通道参数')
+    return shell
+
+
+def _studioShell():
+    shell = ui.StudioShell('标注台', '工位 2', footer={'left': '就绪'})
+    shell.addTool(ui.PulseIcon.SEARCH, None, '选择', checkable=True)
+    shell.addTool(ui.PulseIcon.SAVE, None, '导出')
+    shell.setOptionsBar(ui.BarMeter('幅值', 0, 100, '%'))
+    shell.setCanvas(ui.WaveScope(kind='pulse', duty=0.2))
+    shell.addPanel('属性', ui.BarMeter('脉宽', 0, 100, '%'), size=200)
+    assert len(shell.tools()) == 2 and shell.canvasWidget() is not None
+    assert '属性' in shell.panels()
+    shell.setActiveTool(0)
+    return shell
+
+
+def _trayShell():
+    shell = ui.TrayShell('采集助手', '常驻托盘', footer={'left': '常驻'},
+                         tooltip='声学采集', quitOnClose=False)
+    shell.setMainWidget(ui.StatusLamp('采集服务', ui.LampState.RUN))
+    shell.addTrayAction('开始采集', None)
+    shell.addTrayAction('-', None, separator=True)
+    assert shell.mainWidget() is not None and len(shell.trayActions()) >= 2
+    return shell
 
 
 def _hostShell():
