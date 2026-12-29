@@ -29,6 +29,9 @@ pulseui/
 │   └─ media/             媒体播放条与视频控件
 └─ window/                主窗口、启动屏、堆叠窗口
     └─ frameless/         无边框窗口（win32 / mac / linux、标题栏、效果）
+└─ scaffold/              上位机骨架：HostShell / PanelShell + 蓝图 build / export / schema
+    ├─ shell.py           两个壳 + 页头页脚（整窗结构层）
+    └─ blueprint.py       控件白名单、五种布局、build / populate / schema / exportPython
 ```
 
 ## 二、迁移原则
