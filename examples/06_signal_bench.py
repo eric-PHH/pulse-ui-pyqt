@@ -38,7 +38,7 @@ class SignalBench(DemoWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle('信号台 - pulseui 波形控件 demo')
-        self.resize(1240, 800)
+        self.resize(1240, 890)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(22, 18, 22, 18)

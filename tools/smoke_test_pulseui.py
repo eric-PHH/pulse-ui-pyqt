@@ -80,7 +80,28 @@ INDUSTRIAL = [
     ('WaveScope PULSE', lambda: ui.WaveScope(kind='pulse', frequency=2.0, duty=0.12), (240, 130)),
     ('WaveScope ECG', lambda: ui.WaveScope(kind='ecg', frequency=1.2), (240, 130)),
     ('WaveScope NOISE', lambda: ui.WaveScope(kind='noise', frequency=8.0), (240, 130)),
+    ('WaveScope DUAL', lambda: _dualScope(), (360, 170)),
+    ('WaveScope QUAD', lambda: _quadScope(), (360, 170)),
 ]
+
+
+def _dualScope():
+    scope = ui.WaveScope(kind='sin', frequency=2.5, channels=2)
+    scope.setChannel(1, kind='pulse', frequency=2.5, duty=0.10, amplitude=0.75)
+    assert scope.channels() == 2
+    assert scope.measure(1)[0] == 1.5      # Vpp
+    assert scope.scaleText().startswith('2 CH')
+    return scope
+
+
+def _quadScope():
+    scope = ui.WaveScope(kind='sin', frequency=3.0, channels=4)
+    scope.setChannel(1, kind='square', frequency=3.0, duty=0.5, amplitude=0.70)
+    scope.setChannel(2, kind='tri', frequency=3.0, amplitude=0.45)
+    scope.setChannel(3, kind='pulse', frequency=3.0, duty=0.12, amplitude=0.85)
+    assert scope.channels() == 4
+    assert scope.measure(3)[1] < scope.measure(3)[0]   # RMS 小于 Vpp
+    return scope
 
 win = QWidget()
 layout = QVBoxLayout(win)

@@ -1,6 +1,6 @@
 # 示例 demo
 
-四个能直接跑起来的工业界面，全部只用 `pulseui` 的控件和自己画的布局，没有第三方组件。
+七个能直接跑起来的工业界面，全部只用 `pulseui` 的控件和自己画的布局，没有第三方组件。
 每个 demo 一个 `.py` + 一个同名 `.md`（讲分区和接口怎么接自己的设备）。
 
 | 截图 | 文件 | 说明 | 主题 |
@@ -11,6 +11,7 @@
 | ![](screenshots/04_vibration_monitor.png) | [`04_vibration_monitor.py`](04_vibration_monitor.py) | 异音检测工位：判定灯、主频表、三段能量、记录列表 | 浅色 |
 | ![](screenshots/05_pulse_dashboard.png) | [`05_pulse_dashboard.py`](05_pulse_dashboard.py) | 声学采集工位：Pulse 标记、进度/心跳环、触发脉冲串、判定板 | 浅色 |
 | ![](screenshots/06_signal_bench.png) | [`06_signal_bench.py`](06_signal_bench.py) | 信号台：八种波形（正弦/方波/三角/锯齿/脉冲/心电/扫频/噪声）+ 触发串 | 浅色 |
+| ![](screenshots/07_scope_station.png) | [`07_scope_station.py`](07_scope_station.py) | 工业示波器工位：双通道对拍、四路叠加、Vpp / RMS 读数、触发与电平 | 浅色 |
 
 ## 跑起来
 
@@ -33,7 +34,7 @@ python tools/render_demos.py
 
 ## `demo_kit.py`
 
-六个 demo 共用的几个小工具：`DemoWindow`（刷主题底色）、`card()`（统一圆角卡片）、
+七个 demo 共用的几个小工具：`DemoWindow`（刷主题底色）、`card()`（统一圆角卡片）、
 `kpi()`、`line()`、`grab()`（离屏截图）。它不是控件库的一部分，只服务 examples。
 
 关于 `DemoWindow`：`pulseui` 的窗口背景默认交给 Windows 的 Mica/亚克力去画，

@@ -25,6 +25,7 @@ DEMOS = [
     ('04_vibration_monitor', 'VibrationMonitor', 'light'),
     ('05_pulse_dashboard', 'PulseDashboard', 'light'),
     ('06_signal_bench', 'SignalBench', 'light'),
+    ('07_scope_station', 'ScopeStation', 'light'),
 ]
 
 
