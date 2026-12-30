@@ -68,6 +68,15 @@ def _label(text):
     return {'widget': 'CaptionLabel', 'text': text}
 
 
+def _log(time, state, text):
+    """日志行：级别灯 + 时间 + 正文（时间用固定列宽，几行能对齐）。"""
+    return _row([
+        {'widget': 'StatusLamp', 'text': '', 'state': state, 'lampSize': 8},
+        {'widget': 'CaptionLabel', 'text': time, 'min_width': 62},
+        {'widget': 'CaptionLabel', 'text': text, 'stretch': 1},
+    ], spacing=8)
+
+
 def _hostTemplate():
     """多页上位机：总览（KPI + 趋势 + 判定）/ 工位（波形 + 判定）/ 参数。"""
     spec = {
@@ -75,7 +84,7 @@ def _hostTemplate():
         'shell': 'host',
         'title': '产线上位机',
         'subtitle': '线体 A · 工位 1',
-        'size': [1200, 780],
+        'size': [1200, 800],
         'state': 'run',
         'footer': {'left': '采集就绪 · 4 通道在线', 'clock': True},
         'commands': [
@@ -89,44 +98,58 @@ def _hostTemplate():
                 'title': '总览',
                 'icon': 'HOME',
                 'layout': _column([
-                    # ---- KPI 条：4 张卡一眼看状态 ----
+                    # ---- 报警条：停机 / 通道异常顶到页首 ----
+                    {'widget': 'AlarmBar', 'name': 'alarm', 'level': 'warning',
+                     'text': 'CH2 通道松动，建议下一件停机检查', 'time': '12:04:11',
+                     'count': 3},
+                    # ---- KPI 条：三张卡，每张都带「目标 / 上次值」这层语义 ----
                     _row([
-                        _card('产线状态', _row([
-                            {'widget': 'StatusLamp', 'name': 'lamp_run', 'text': '运行',
-                             'state': 'run'},
-                            {'widget': 'StatusLamp', 'name': 'lamp_ok', 'text': '检测',
-                             'state': 'ok'},
-                            {'type': 'stretch'},
-                            {'widget': 'SignalTower', 'name': 'tower', 'width': 30,
-                             'green': True, 'amber': False, 'red': False},
-                        ], spacing=10), stretch=2, min_height=KPI_HEIGHT),
+                        _card('产线状态', _column([
+                            _row([
+                                {'widget': 'StatusLamp', 'name': 'lamp_run', 'text': '运行',
+                                 'state': 'run'},
+                                {'widget': 'StatusLamp', 'name': 'lamp_ok', 'text': '检测',
+                                 'state': 'ok'},
+                                {'type': 'stretch'},
+                                {'widget': 'SignalTower', 'name': 'tower', 'width': 26,
+                                 'green': True, 'amber': False, 'red': False},
+                            ], spacing=10, stretch=1),
+                            _label('线体 A · 3 工位在线 · 采集 48 kHz'),
+                        ], spacing=6), stretch=2, min_height=KPI_HEIGHT),
                         _card('良品率', _row([
                             {'widget': 'PulseRing', 'name': 'yield', 'value': 97,
                              'unit': '%', 'text': '合格', 'stretch': 1,
-                             'min_width': 130},
+                             'min_width': 150},
                             _column([
                                 {'widget': 'BodyLabel', 'text': '今日 1284 件'},
-                                _label('良品 1247 件 · 不良 37 件'),
-                            ], spacing=4),
+                                _label('良品 1247 · 不良 37'),
+                                _label('目标 ≥ 98% · 差 0.9 pt'),
+                            ], spacing=4, stretch=1),
                         ], spacing=14), stretch=2, min_height=KPI_HEIGHT),
                         _card('单件节拍', _column([
                             {'widget': 'CycleTimer', 'name': 'takt', 'title': '节拍',
                              'target': 2.0, 'stretch': 1},
-                        ]), stretch=3, min_height=KPI_HEIGHT),
+                            _label('上一件 1.96 s · 均值 1.98 s · 上限 2.00 s'),
+                        ], spacing=4), stretch=3, min_height=KPI_HEIGHT),
                     ], spacing=10),
-                    # ---- 主区：趋势占大块，右侧判定 + 负载 ----
+                    # ---- 主区：趋势（带噪声上限线）+ 右列判定 / 负载 ----
                     _row([
                         _card('实时趋势', _column([
                             {'widget': 'TrendChart', 'name': 'trend',
                              'channels': ['振动 dB', '声压 dB'], 'window': 12.0,
-                             'stretch': 1},
+                             'stretch': 1,
+                             'calls': [['setThresholds',
+                                        [[[-35, '#b02a1f', '噪声上限']]]]]},
                         ]), stretch=3, fill=True),
                         _column([
                             _card('判定', _column([
                                 {'widget': 'VerdictPanel', 'name': 'verdict',
                                  'title': '声学判定', 'verdict': 'ok', 'stretch': 1,
+                                 'min_height': 96,
                                  'calls': [['setOkCount', [1247]], ['setNgCount', [37]]]},
-                            ]), stretch=1, min_height=190),
+                                _label('本件耗时 1.96 s · 上限 2.00 s'),
+                                _label('NG 主因：气隙超差 18 · 装配偏心 11'),
+                            ], spacing=6), stretch=1, min_height=200),
                             _card('负载', _column([
                                 {'widget': 'BarMeter', 'name': 'load', 'text': '主轴',
                                  'maximum': 100, 'unit': '%', 'value': 62,
@@ -134,15 +157,16 @@ def _hostTemplate():
                                 {'widget': 'BarMeter', 'name': 'air', 'text': '气耗',
                                  'maximum': 160, 'unit': 'L/min', 'value': 96,
                                  'stretch': 1},
-                            ], spacing=8), stretch=1, min_height=160),
+                                _label('报警上限：主轴 85% · 气耗 120 L/min'),
+                            ], spacing=8), stretch=1, min_height=170),
                         ], spacing=10, stretch=1),
                     ], spacing=10, stretch=1),
                 ], spacing=10),
             },
             {
                 'route': 'station',
-                'title': '工位',
                 'icon': 'GAUGE',
+                'title': '工位',
                 'layout': _row([
                     _card('波形 · 触发捕获', _column([
                         {'widget': 'WaveScope', 'name': 'scope', 'channels': 2,
@@ -197,17 +221,20 @@ def _hostTemplate():
 
 
 def _panelTemplate():
-    """单页工位：一屏一条工位，波形 + 判定 + 电平/频谱，适合一个工位一个窗口。"""
+    """单页工位：报警条 + 波形 + 判定 + 节拍分布 / 频谱 / 输入电平，一个工位一个窗口。"""
     spec = {
         'version': 2,
         'shell': 'panel',
         'title': '检测工位 2',
         'subtitle': '声学 · 单工位',
-        'size': [960, 620],
+        'size': [980, 660],
         'state': 'ok',
         'footer': {'left': '待料 · CH1 已就绪', 'right': 'v1.0'},
         'commands': [{'text': '标定', 'primary': True, 'command': 'btn_calib'}],
         'layout': _column([
+            {'widget': 'AlarmBar', 'name': 'alarm', 'level': 'warning',
+             'text': '气隙偏大趋势（连续 18 件），建议复核夹具', 'time': '12:04:11',
+             'count': 1, 'compact': True},
             _row([
                 _card('波形', _column([
                     {'widget': 'WaveScope', 'name': 'scope', 'channels': 2,
@@ -218,26 +245,35 @@ def _panelTemplate():
                      'verdict': 'ng', 'stretch': 1,
                      'calls': [['setOkCount', [1243]], ['setNgCount', [41]]]},
                     {'widget': 'CycleTimer', 'name': 'takt', 'title': '本件耗时',
-                     'target': 2.0, 'min_height': 84},
+                     'target': 2.0, 'min_height': 84, 'max_height': 100},
+                    _label('NG 主因：气隙超差 26 · 装配偏心 15'),
                 ], spacing=8), stretch=1, fill=True),
             ], spacing=10, stretch=3),
             _row([
-                _card('输入电平', _column([
-                    {'widget': 'LevelMeter', 'name': 'mic', 'text': 'MIC',
-                     'minimum': -60, 'maximum': 0, 'unit': 'dB', 'value': -38,
-                     'stretch': 1, 'max_width': 260},
-                ]), stretch=1, min_height=140),
+                _card('节拍分布', _column([
+                    {'widget': 'CTHistogram', 'name': 'ct', 'unit': 's', 'target': 2.0,
+                     'bins': 14, 'stretch': 1,
+                     'calls': [['setSamples', [[1.92, 1.88, 2.05, 1.97, 2.31, 1.92,
+                                                1.99, 2.12, 1.86, 1.94, 1.90, 2.02,
+                                                1.88, 1.95, 2.24, 1.91, 1.93, 1.87,
+                                                1.96, 1.98]]]]},
+                ]), stretch=3, min_height=150),
                 _card('频谱', _column([
                     {'widget': 'SpectrumBars', 'name': 'spec', 'stretch': 1,
                      'calls': [['setValues', [[-52, -47, -41, -36, -30, -27, -33, -38,
                                                -44, -49, -55, -58, -60, -58, -56, -54]]]]},
-                ]), stretch=2, min_height=140),
-            ], spacing=10, stretch=1),
+                ]), stretch=2, min_height=150),
+                _card('输入电平', _column([
+                    {'widget': 'LevelMeter', 'name': 'mic', 'text': 'MIC',
+                     'minimum': -60, 'maximum': 0, 'unit': 'dB', 'value': -38,
+                     'stretch': 1, 'max_width': 240},
+                ]), stretch=2, min_height=150),
+            ], spacing=10, stretch=2),
         ], spacing=10),
     }
     return {
         'name': 'panel_station',
-        'desc': '单页工位面板：波形 + 判定 + 节拍 + 电平/频谱，一个工位一个窗口',
+        'desc': '单页工位面板：报警条 + 波形 + 判定 + 节拍分布/频谱/电平，一个工位一个窗口',
         'spec': spec,
     }
 
@@ -319,23 +355,35 @@ def _menuTemplate():
                         ], spacing=12), stretch=2, min_height=KPI_HEIGHT),
                         _card('良品率', _row([
                             {'widget': 'PulseRing', 'name': 'rate', 'value': 97,
-                             'unit': '%', 'text': '直通率', 'stretch': 1},
-                        ], spacing=8), stretch=2, min_height=KPI_HEIGHT),
+                             'unit': '%', 'text': '直通率', 'stretch': 1,
+                             'min_width': 150},
+                            _column([
+                                {'widget': 'BodyLabel', 'text': '今日 1284 件'},
+                                _label('良品 1247 · 不良 37'),
+                                _label('目标 ≥ 98% · 差 0.9 pt'),
+                            ], spacing=4, stretch=1),
+                        ], spacing=14), stretch=2, min_height=KPI_HEIGHT),
                         _card('单件节拍', _column([
                             {'widget': 'CycleTimer', 'name': 'takt', 'title': '节拍',
                              'target': 2.0, 'stretch': 1},
-                        ]), stretch=3, min_height=KPI_HEIGHT),
+                            _label('上一件 1.96 s · 均值 1.98 s · 上限 2.00 s'),
+                        ], spacing=4), stretch=3, min_height=KPI_HEIGHT),
                     ], spacing=10),
                     _row([
                         _card('实时趋势', _column([
                             {'widget': 'TrendChart', 'name': 'trend',
-                             'channels': ['CH1', 'CH2'], 'stretch': 1},
+                             'channels': ['CH1', 'CH2'], 'stretch': 1,
+                             'calls': [['setThresholds',
+                                        [[[-35, '#b02a1f', '噪声上限']]]]]},
                         ]), stretch=3, fill=True),
                         _card('判定', _column([
                             {'widget': 'VerdictPanel', 'name': 'verdict',
                              'title': '外观检测', 'verdict': 'ok', 'stretch': 1,
                              'calls': [['setOkCount', [1247]], ['setNgCount', [37]]]},
-                        ]), stretch=1, fill=True),
+                            _label('判定依据：气隙 0.42 mm · 偏心 0.06 mm'),
+                            _label('本件耗时 1.96 s · 上限 2.00 s'),
+                            _label('NG 主因：气隙超差 18 · 装配偏心 11'),
+                        ], spacing=6), stretch=1, fill=True),
                     ], spacing=10, stretch=1),
                 ], spacing=10),
             },
@@ -374,13 +422,13 @@ def _menuTemplate():
 
 
 def _dockTemplate():
-    """可停靠工作台：中央示波器/趋势标签页 + 右侧参数面板 + 底部日志。"""
+    """可停靠工作台：中央示波器/趋势 + 右侧参数与节拍分布 + 底部带级别日志。"""
     spec = {
         'version': 2,
         'shell': 'dock',
         'title': '通道监视工作台',
         'subtitle': '线体 B · 四通道',
-        'size': [1240, 800],
+        'size': [1280, 820],
         'state': 'ok',
         'footer': {'left': '三通道在线 · 1 路未接', 'clock': True},
         'commands': [
@@ -392,43 +440,50 @@ def _dockTemplate():
                 'route': 'scope',
                 'title': '示波器',
                 'layout': _column([
+                    {'widget': 'AlarmBar', 'name': 'alarm', 'level': 'warning',
+                     'text': 'CH4 输入未接 · 其余三通道正常', 'time': '12:04:02',
+                     'compact': True},
                     {'widget': 'WaveScope', 'name': 'scope', 'channels': 2, 'timeBase': 0.02,
                      'triggerLevel': 0.45, 'stretch': 1},
-                ]),
+                ], spacing=8),
             },
             {
                 'route': 'trendpage',
                 'title': '趋势',
                 'layout': _column([
                     {'widget': 'TrendChart', 'name': 'trend', 'channels': ['CH1', 'CH2'],
-                     'stretch': 1},
+                     'stretch': 1,
+                     'calls': [['setThresholds', [[[-35, '#b02a1f', '噪声上限']]]]]},
                 ]),
             },
         ],
         'docks': [
-            {'area': 'right', 'title': '通道参数', 'size': 300, 'name': 'dock_params',
+            {'area': 'right', 'title': '通道参数', 'size': 340, 'name': 'dock_params',
              'layout': _column([
                  {'widget': 'DialGauge', 'name': 'gain', 'title': '增益 dB', 'maximum': 60,
-                  'unit': 'dB', 'value': 32, 'min_height': 190},
+                  'unit': 'dB', 'value': 32, 'min_height': 150},
                  {'widget': 'BarMeter', 'name': 'thr', 'text': '触发阈值', 'maximum': 100,
                   'unit': '%', 'value': 45},
                  {'widget': 'CheckBox', 'name': 'ch1', 'text': 'CH1 显示', 'checked': True},
                  {'widget': 'CheckBox', 'name': 'ch2', 'text': 'CH2 显示', 'checked': True},
-                 {'type': 'stretch'},
+                 {'widget': 'CTHistogram', 'name': 'ct', 'unit': 's', 'target': 2.0,
+                  'stretch': 1, 'min_height': 156, 'bins': 10,
+                  'calls': [['setSamples', [[1.92, 1.88, 2.05, 1.97, 2.31, 1.92, 1.99,
+                                             2.12, 1.86, 1.94, 1.90, 2.02, 1.88, 1.95]]]]},
              ], spacing=10)},
-            {'area': 'bottom', 'title': '运行日志', 'size': 170,
+            {'area': 'bottom', 'title': '运行日志', 'size': 182,
              'layout': _column([
-                 _label('12:04:11  触发捕获完成 · 脉宽 4.2 ms · 判定 OK'),
-                 _label('12:04:09  CH1 增益 32 dB · 阈值 45 %'),
-                 _label('12:04:02  采集服务已连接 · 缓冲 2.4 s'),
-                 _label('12:03:58  工单 #B7712 开始 · 目标 200 件'),
+                 _log('12:04:11', 'ok', '触发捕获完成 · 脉宽 4.2 ms · 判定 OK'),
+                 _log('12:04:09', 'run', 'CH1 增益 32 dB · 阈值 45 %'),
+                 _log('12:04:02', 'warning', 'CH4 输入未接，已跳过该通道'),
+                 _log('12:03:58', 'idle', '工单 #B7712 开始 · 目标 200 件'),
                  {'type': 'stretch'},
-             ], spacing=4)},
+             ], spacing=6)},
         ],
     }
     return {
         'name': 'dock_shell',
-        'desc': '可停靠工作台：中央标签页 + 右侧参数（增益/阈值/通道开关）+ 底部日志',
+        'desc': '可停靠工作台：中央标签页 + 右侧参数与节拍分布 + 底部带级别日志',
         'spec': spec,
     }
 
@@ -459,11 +514,14 @@ def _studioTemplate():
             {'widget': 'StatusLamp', 'name': 'rec', 'text': '录制中', 'state': 'run'},
         ]},
         'canvas': _column([
-            {'widget': 'WaveScope', 'name': 'scope', 'kind': 'pulse', 'frequency': 2.0,
-             'duty': 0.12, 'triggerLevel': 0.45, 'stretch': 1},
-        ]),
+            {'widget': 'AlarmBar', 'name': 'alarm', 'level': 'warning',
+             'text': '脉宽 15 ms 低于工艺下限 20 ms · 建议复核夹具', 'time': '12:04:37',
+             'count': 1, 'compact': True},
+            {'widget': 'WaveScope', 'name': 'scope', 'kind': 'pulse', 'frequency': 8.0,
+             'duty': 0.18, 'triggerLevel': 0.45, 'stretch': 1},
+        ], spacing=8),
         'panels': [
-            {'title': '属性', 'size': 210, 'layout': _column([
+            {'title': '属性 · 脉冲 #3', 'size': 210, 'layout': _column([
                 {'widget': 'BarMeter', 'name': 'amp', 'text': '幅值', 'maximum': 100,
                  'unit': '%', 'value': 45},
                 {'widget': 'BarMeter', 'name': 'width', 'text': '脉宽', 'maximum': 100,
@@ -475,7 +533,9 @@ def _studioTemplate():
                 {'widget': 'VerdictPanel', 'name': 'verdict', 'title': '脉冲质量',
                  'verdict': 'ok', 'stretch': 1,
                  'calls': [['setOkCount', [186]], ['setNgCount', [4]]]},
-            ])},
+                _label('脉宽 15 ms · 幅值 0.82 V · 周期 125 ms'),
+                _label('判定阈值：脉宽 ≥ 20 ms 且幅值 ≥ 0.60 V'),
+            ], spacing=6)},
         ],
     }
     return {
@@ -507,12 +567,15 @@ def _trayTemplate():
         'main': _column([
             {'widget': 'StatusLamp', 'name': 'lamp', 'text': '采集服务 · 运行中',
              'state': 'run'},
+            {'widget': 'AlarmBar', 'name': 'note', 'level': 'ok',
+             'text': '自上次同步 12 分钟 · 0 条待传', 'time': '12:05:38', 'compact': True},
             {'widget': 'BarMeter', 'name': 'cache', 'text': '缓存占用', 'maximum': 100,
              'unit': '%', 'value': 18},
             {'widget': 'CycleTimer', 'name': 'uptime', 'title': '本次运行', 'target': 3600.0,
-             'min_height': 92},
+             'min_height': 92, 'max_height': 104},
             {'widget': 'TrendChart', 'name': 'mini', 'channels': ['输入 dB'],
-             'min_height': 110, 'stretch': 1},
+             'min_height': 110, 'stretch': 1,
+             'calls': [['setThresholds', [[[-30, '#b02a1f', '上限']]]]]},
         ], spacing=10),
     }
     return {
@@ -559,25 +622,34 @@ def _toolbarTemplate():
                     ], spacing=12), stretch=2, min_height=KPI_HEIGHT),
                     _card('直通率', _row([
                         {'widget': 'PulseRing', 'name': 'rate', 'value': 97, 'unit': '%',
-                         'text': '直通率', 'stretch': 1},
-                    ], spacing=8), stretch=2, min_height=KPI_HEIGHT),
+                         'text': '直通率', 'stretch': 1, 'min_width': 150},
+                        _column([
+                            {'widget': 'BodyLabel', 'text': '今日 1284 件'},
+                            _label('目标 ≥ 98% · 差 0.9 pt'),
+                        ], spacing=4, stretch=1),
+                    ], spacing=14), stretch=2, min_height=KPI_HEIGHT),
                     _card('脉冲串', _column([
                         {'widget': 'PulseTrain', 'name': 'train', 'period': 0.4, 'duty': 0.35,
-                         'cycles': 6, 'stretch': 1, 'min_height': 112},
-                    ]), stretch=3, min_height=KPI_HEIGHT),
+                         'cycles': 6, 'stretch': 1, 'min_height': 132},
+                    ]), stretch=3, min_height=KPI_HEIGHT + 18),
                 ], spacing=10),
                 _row([
                     _card('实时趋势', _column([
                         {'widget': 'TrendChart', 'name': 'trend',
-                         'channels': ['CH1', 'CH2'], 'stretch': 1},
+                         'channels': ['CH1', 'CH2'], 'stretch': 1,
+                         'calls': [['setThresholds',
+                                    [[[-35, '#b02a1f', '噪声上限']]]]]},
                     ]), stretch=3, fill=True),
                     _card('负载', _column([
                         {'widget': 'BarMeter', 'name': 'load', 'text': '主轴',
                          'maximum': 100, 'unit': '%', 'value': 62},
                         {'widget': 'BarMeter', 'name': 'air', 'text': '气耗',
                          'maximum': 160, 'unit': 'L/min', 'value': 96},
+                        {'widget': 'BarMeter', 'name': 'temp', 'text': '温度',
+                         'maximum': 80, 'unit': '℃', 'value': 42},
                         {'type': 'stretch'},
-                    ], spacing=10), stretch=1, min_height=240),
+                        _label('报警上限：主轴 85% · 气耗 120 L/min · 温度 65 ℃'),
+                    ], spacing=12), stretch=1, min_height=240),
                 ], spacing=10, stretch=1),
             ], spacing=10)},
             {'route': 'scope', 'title': '波形', 'icon': 'GAUGE', 'layout': _column([

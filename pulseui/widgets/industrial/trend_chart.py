@@ -1,4 +1,5 @@
 # coding: utf-8
+import math
 import time
 from collections import deque
 
@@ -202,7 +203,7 @@ class TrendChart(IndustrialWidget):
 
         if self._gridVisible:
             step = niceStep(span, 4)
-            value = (int(lo / step) + 1) * step
+            value = (math.floor(lo / step) + 1) * step
             while value < hi:
                 y = plot.bottom() - (value - lo) / span * plot.height()
                 painter.setPen(drawPen(gridColor(), 1.0))
@@ -220,7 +221,8 @@ class TrendChart(IndustrialWidget):
             for frac in (0.0, 0.5, 1.0):
                 x = plot.left() + plot.width() * frac
                 painter.drawLine(QPointF(x, plot.top()), QPointF(x, plot.bottom()))
-                text = '-%.0fs' % (self._window * (1 - frac))
+                seconds = self._window * (1 - frac)
+                text = '0s' if seconds < 0.5 else '-%.0fs' % seconds
                 painter.setPen(subTextColor())
                 painter.drawText(QRectF(x - 20, plot.bottom() + 2, 40, fm.height() + 2),
                                  Qt.AlignCenter, text)
@@ -235,9 +237,21 @@ class TrendChart(IndustrialWidget):
             painter.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             if label:
                 painter.setFont(smallFont)
+                metrics = QFontMetrics(smallFont)
+                boxW = metrics.horizontalAdvance(label) + 10
+                boxH = metrics.height() + 2
+                top = y - boxH - 3
+                if top < plot.top() + 1:
+                    top = y + 3
+                box = QRectF(plot.right() - boxW - 2, top, boxW, boxH)
+                painter.setPen(Qt.NoPen)
+                painter.setBrush(surfaceColor() if isDarkTheme()
+                                 else QColor(255, 255, 255, 236))
+                painter.drawRoundedRect(box, 3, 3)
+                painter.setPen(drawPen(withAlpha(color, 120), 1.0))
+                painter.drawRoundedRect(box, 3, 3)
                 painter.setPen(color)
-                painter.drawText(QRectF(plot.right() - 96, y - fm.height() - 1, 92, fm.height()),
-                                 Qt.AlignRight | Qt.AlignBottom, label)
+                painter.drawText(box, Qt.AlignCenter, label)
 
         # 曲线
         now = max((samples[-1][0] for samples in self._series if samples), default=None)

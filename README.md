@@ -203,6 +203,8 @@ Pulse 母题（脉动环 / 信标 / 触发脉冲串 / 品牌标记，把库名�
 | `SpectrumBars` | 1/3 倍频程频谱柱，dB 网格 + 峰值线 + 按电平着色 | `setValues(*v)`、`setBands([...])`、`setColorMode('level')`、`setPeakVisible(True)` |
 | `VerdictPanel` | OK/NG 大字判定板 + 计数 + 良率 + 闪烁 | `setVerdict(True)`、`increment(ok=True)`、`yieldRate()`、`reset()` |
 | `CycleTimer` | 节拍计时，超目标转红、顶部进度条 | `start()/stop()/reset()`、`setTarget(12.0)`、`isOvertime()` |
+| `AlarmBar` | 顶部报警横条：级别色 + 图标 + 文案 + 时间 + 条数，`error` 自动呼吸 | `AlarmBar('warning', 'CH2 松动', time='12:04:11', count=3)`、`setAlarm(level, text, time, count)`、`clear()` |
+| `CTHistogram` | 节拍分布直方图：均值虚线 + CT 上限红线（超限柱染红）+ 样本/均值/P95 | `setSamples([...])`、`addSample(1.95)`、`setTarget(2.0)`、`mean()`、`p95()` |
 | `PulseRing` | 脉动环：进度弧 + 呼吸光晕 + 扩散波纹 | `setValue()`、`pulse()`、`setPulsing(False)` |
 | `PulseBeacon` | 状态信标：状态色波纹按周期外扩 | `setState('run')`、`setPeriod(1600)` |
 | `PulseTrain` | 触发脉冲串：周期 / 占空 / 触发打点，右侧永远是"现在" | `trigger()`、`setPeriod(0.4)`、`setDuty(0.35)` |
@@ -211,7 +213,8 @@ Pulse 母题（脉动环 / 信标 / 触发脉冲串 / 品牌标记，把库名�
 
 ```python
 from pulseui import (StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
-                     LevelMeter, SpectrumBars, VerdictPanel, CycleTimer, DEFAULT_ZONES)
+                     LevelMeter, SpectrumBars, VerdictPanel, CycleTimer,
+                     AlarmBar, CTHistogram, DEFAULT_ZONES)
 from pulseui import LampState, STATE_COLORS
 
 lamp = StatusLamp('主轴', LampState.RUN)

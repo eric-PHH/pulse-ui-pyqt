@@ -4,7 +4,7 @@
 再照着下面的 API 或蓝图键把内容填进去，不用从 `QMainWindow` 开始拼。
 
 - 代码：`pulseui/scaffold/shells.py`（本文件）、`pulseui/scaffold/shell.py`（第一代 host/panel）
-- 机器可读清单：`docs/templates.json`（37 控件签名 + 9 份成品模板）
+- 机器可读清单：`docs/templates.json`（39 控件签名 + 9 份成品模板）
 - 实机效果：`examples/screenshots/09_host_shell.png` … `14_tray_shell.png`
 - 可跑 demo：`python examples/09_host_shell.py`、`python examples/10_shells.py --which dock`
 

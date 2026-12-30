@@ -49,6 +49,8 @@ from ..widgets.industrial.status_lamp import LampState, StatusLamp
 from ..widgets.industrial.tank_gauge import TankGauge
 from ..widgets.industrial.trend_chart import TrendChart
 from ..widgets.industrial.verdict_panel import VerdictPanel
+from ..widgets.industrial.alarm_bar import AlarmBar
+from ..widgets.industrial.ct_histogram import CTHistogram
 from ..widgets.pulse.beacon import PulseBeacon
 from ..widgets.pulse.mark import PulseMark
 from ..widgets.pulse.ring import PulseRing
@@ -102,6 +104,8 @@ WIDGETS = {
     'SpectrumBars': SpectrumBars,
     'VerdictPanel': VerdictPanel,
     'CycleTimer': CycleTimer,
+    'AlarmBar': AlarmBar,
+    'CTHistogram': CTHistogram,
     'PulseRing': PulseRing,
     'PulseBeacon': PulseBeacon,
     'PulseTrain': PulseTrain,
@@ -129,6 +133,8 @@ HINTS = {
     'TrendChart': {'series': '点数数组，按时间顺序进通道 0'},
     'VerdictPanel': {'verdict': "ok / ng，等价于 setVerdict('ok')"},
     'CycleTimer': {'elapsed': '秒数，等价于 setElapsed'},
+    'AlarmBar': {'level': 'info / ok / warning / error，决定色条与图标', 'count': '未处理条数，0 不显示'},
+    'CTHistogram': {'samples': '节拍样本数组（列表）', 'target': 'CT 上限，超限柱染红'},
     'WaveScope': {'kind': 'sin / square / tri / saw / pulse / noise / chirp / ecg',
                   'channels': '1..4', 'timeBase': '秒/格', 'triggerLevel': '0..1 或 null'},
     'PushButton': {'icon': 'PulseIcon 成员名，如 "PLAY"'},

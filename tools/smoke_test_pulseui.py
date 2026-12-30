@@ -72,6 +72,11 @@ INDUSTRIAL = [
     ('SpectrumBars', lambda: ui.SpectrumBars(), (280, 190)),
     ('VerdictPanel', lambda: ui.VerdictPanel('外观检测'), (220, 140)),
     ('CycleTimer', lambda: ui.CycleTimer('单件节拍', target=12.0), (220, 110)),
+    ('AlarmBar ERROR', lambda: ui.AlarmBar('error', 'CH2 气隙超差 · 连续 3 件', time='12:04:11',
+                                           count=3), (620, 44)),
+    ('AlarmBar OK', lambda: _alarmOk(), (620, 36)),
+    ('CTHistogram', lambda: _ctHistogram(), (440, 168)),
+    ('CTHistogram EMPTY', lambda: ui.CTHistogram(unit='s', target=2.0), (440, 168)),
     ('PulseRing', lambda: ui.PulseRing(62, 0, 100, unit='%', text='采集进度'), (150, 150)),
     ('PulseBeacon', lambda: ui.PulseBeacon('采集站 01', 'run'), (170, 44)),
     ('PulseTrain', lambda: ui.PulseTrain(period=0.4, duty=0.35), (320, 96)),
@@ -208,6 +213,26 @@ def _triggerScope():
     scope.single()
     scope.setRunning(True)
     return scope
+
+
+def _alarmOk():
+    bar = ui.AlarmBar('ok', '自上次同步 12 分钟 · 0 条待传', time='12:05:38', compact=True)
+    bar.setLevel('warning')
+    assert bar.level() == 'warning'
+    bar.setAlarm('warning', '气隙偏大趋势', count=4)
+    assert bar.count() == 4
+    return bar
+
+
+def _ctHistogram():
+    hist = ui.CTHistogram(unit='s', target=2.0, bins=12)
+    hist.setSamples([1.92, 1.88, 2.05, 1.97, 2.31, 1.92, 1.99, 2.12, 1.86, 1.94])
+    assert len(hist.samples()) == 10
+    assert 1.9 < hist.mean() < 2.0
+    assert hist.p95() >= hist.mean()
+    hist.addSample(1.95)
+    assert len(hist.samples()) == 11
+    return hist
 
 
 def _dualScope():

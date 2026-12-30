@@ -84,6 +84,6 @@ from .media.video_widget import VideoWidget
 from .industrial import (LampState, IndustrialWidget, stateColor, STATE_COLORS, STATE_LABELS,
                          StatusLamp, SignalTower, DialGauge, TankGauge, BarMeter, TrendChart,
                          CHANNEL_COLORS, LevelMeter, DEFAULT_ZONES, SpectrumBars, DEFAULT_BANDS,
-                         VerdictPanel, CycleTimer)
+                         VerdictPanel, CycleTimer, AlarmBar, CTHistogram)
 from .pulse import (PulseBeacon, PulseMark, PulseRing, PulseTrain, WaveScope,
                     pulse_envelope, sampleWave)

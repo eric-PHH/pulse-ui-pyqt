@@ -58,9 +58,15 @@ toolbar.addToolBarWidget(StatusLamp('在线', LampState.OK), pushRight=True)
 
 | 带 | 放什么 | 尺寸 |
 | --- | --- | --- |
-| KPI 条 | 产线状态（`SignalTower` + 灯）/ 良品率（`PulseRing`）/ 单件节拍（`CycleTimer`） | 每张卡 `min_height` 170~180；卡里放 `PulseTrain` 要 112 |
-| 主区 | 波形或趋势 `stretch 3`，右列判定 / 负载 `stretch 1` | 判定、负载每张 `min_height` 170~190 |
+| 报警条 | `AlarmBar`：当前最该被看见的那件事（级别色 + 文案 + 时间 + 条数），没报警时可当"同步提示" | 高 41，`compact` 约 33；整页一条就够 |
+| KPI 条 | 产线状态（`SignalTower` + 灯）/ 良品率（`PulseRing`）/ 单件节拍（`CycleTimer`） | 每张卡 `min_height` 170~180；卡里放 `PulseTrain` 要 132 |
+| 主区 | 波形或趋势 `stretch 3`，右列判定 / 负载 `stretch 1`；窄栏里可放 `CTHistogram` 看节拍分布 | 判定、负载每张 `min_height` 170~200 |
 | 状态条 | 一句话状态 + 版本或时钟 | 走 `footer`，不占页面空间 |
+
+「像真上位机」的细节大多落在这几条语义上，而不是配色：KPI 卡里补一行"良品 1247 · 不良 37"、
+"目标 ≥ 98% · 差 0.9 pt"；趋势图挂一条 `setThresholds([[-35, '#b02a1f', '噪声上限']])` 的红色虚线；
+判定卡下面写"NG 主因：气隙超差 18 · 装配偏心 11"；负载卡写"报警上限：主轴 85% · 气耗 120 L/min"。
+九份模板都已按这套排好，抄的时候改数字就行。
 
 卡片内可以直接写布局键（和 widget 项同一套）：
 
@@ -105,7 +111,7 @@ python tools/sync_templates.py --check
 ## 校验
 
 ```bash
-python tools/smoke_test_pulseui.py        # 43 构造 + 60 渲染（含七壳 × 两主题）
+python tools/smoke_test_pulseui.py        # 43 构造 + 68 渲染（含七壳 × 两主题、AlarmBar、CTHistogram）
 python tools/smoke_test_demos.py          # 14 个 demo 真渲染
 python tools/export_templates.py --check  # templates.json 是否过期
 python tools/sync_templates.py --check    # 两个仓的模板 spec 是否走散

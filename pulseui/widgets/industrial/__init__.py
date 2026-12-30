@@ -11,6 +11,8 @@ from .level_meter import LevelMeter, DEFAULT_ZONES
 from .spectrum_bars import SpectrumBars, DEFAULT_BANDS
 from .verdict_panel import VerdictPanel
 from .cycle_timer import CycleTimer
+from .alarm_bar import AlarmBar
+from .ct_histogram import CTHistogram
 
 __all__ = [
     'LampState',
@@ -31,4 +33,6 @@ __all__ = [
     'DEFAULT_BANDS',
     'VerdictPanel',
     'CycleTimer',
+    'AlarmBar',
+    'CTHistogram',
 ]
