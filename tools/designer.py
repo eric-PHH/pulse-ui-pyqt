@@ -41,7 +41,8 @@ GROUPS = [
     ('按钮与输入', ['PushButton', 'PrimaryPushButton', 'TransparentPushButton', 'ToolButton',
                     'LineEdit', 'SearchLineEdit', 'ComboBox', 'Slider', 'TableWidget']),
     ('工业件', ['StatusLamp', 'SignalTower', 'DialGauge', 'TankGauge', 'BarMeter', 'TrendChart',
-                'LevelMeter', 'SpectrumBars', 'VerdictPanel', 'CycleTimer']),
+                'LevelMeter', 'SpectrumBars', 'VerdictPanel', 'CycleTimer', 'AlarmBar',
+                'CTHistogram']),
     ('Pulse', ['PulseRing', 'PulseBeacon', 'PulseTrain', 'PulseMark', 'WaveScope']),
     ('容器', ['SimpleCardWidget', 'HeaderCardWidget']),
 ]

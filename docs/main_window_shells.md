@@ -117,3 +117,9 @@ python tools/export_templates.py --check  # templates.json 是否过期
 python tools/sync_templates.py --check    # 两个仓的模板 spec 是否走散
 python examples/10_shells.py --which dock # 单个壳实跑
 ```
+
+## 深浅两套配色都成看点
+
+- `setTheme(Theme.DARK)` 现在会一并切应用调色板（`theme.style_sheet.applyPalette`）。`QDockWidget`、`QTabWidget`、`QMenuBar`、`QMainWindow` 这些不在 QSS 覆盖范围内的容器因此跟着变深，不会再出现"内容区是深的、停靠面板和菜单栏还顶一条白边"。
+- 壳层自己负责原生部件的配色：`DockShell.applyTabTheme()` 给页签条上色，`MenuShell.applyMenuTheme()` 给菜单栏与下拉菜单上色，`_ShellMixin.applyNativeTheme()` 给窗口底上色；三者都挂在 `qconfig.themeChangedFinished` 上，运行期切主题即时生效。
+- 想要深浅两套截图：`python tools/render_templates.py` 出浅色九张，`python tools/render_templates.py --dark` 出深色九张，都写到 `docs/images/template-<name>[-dark].png`。

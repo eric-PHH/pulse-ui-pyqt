@@ -235,6 +235,26 @@ class _ShellMixin:
     def setFooterRight(self, text: str):
         self.footer.setRightText(text)
 
+    # -- 主题 -------------------------------------------------------------
+    def applyNativeTheme(self) -> None:
+        """让没有 QSS 的原生容器也跟着主题走。
+
+        ``QMainWindow`` 的空白区、``QDockWidget`` 的面板底、``QTabWidget`` 的标签栏
+        都不在样式表覆盖范围内，深色主题下会留一片惨白，所以这里改窗口自己的
+        调色板补上。
+        """
+        from PyQt5.QtGui import QPalette
+
+        dark = isDarkTheme()
+        palette = self.palette()
+        palette.setColor(QPalette.Window,
+                         QColor(DARK_BACKGROUND if dark else LIGHT_BACKGROUND))
+        palette.setColor(QPalette.WindowText,
+                         QColor('#ededed' if dark else '#1c1c1c'))
+        self.setPalette(palette)
+        self.setAutoFillBackground(True)
+        self.update()
+
 
 class HostShell(_ShellMixin, PulseWindow):
     """多页面上位机主窗体：导航 + 页头 + 页面栈 + 状态条。

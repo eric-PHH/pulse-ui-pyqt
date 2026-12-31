@@ -80,8 +80,36 @@ class MenuShell(_ShellMixin, QMainWindow):
 
         self._routes = {}
         self._menus = {}
+        self.applyNativeTheme()
+        self.applyMenuTheme()
+        self.menuBar().setNativeMenuBar(False)
+        from ..core.config import qconfig
+        qconfig.themeChangedFinished.connect(self.applyNativeTheme)
+        qconfig.themeChangedFinished.connect(self.applyMenuTheme)
 
-    # -- 菜单 -------------------------------------------------------------
+    # -- 主题 -------------------------------------------------------------
+    def applyMenuTheme(self) -> None:
+        """菜单栏与下拉菜单按主题上色：原生菜单栏不吃 QSS，深色下会顶一条白边。"""
+        from ..theme.style_sheet import themeColor
+
+        dark = isDarkTheme()
+        surface = '#232323' if dark else '#ffffff'
+        window = '#1c1c1c' if dark else '#eef0f3'
+        text = '#e6e6e6' if dark else '#24292f'
+        hover = 'rgba(255,255,255,0.10)' if dark else 'rgba(0,0,0,0.07)'
+        accent = themeColor().name()
+        self.menuBar().setStyleSheet(
+            'QMenuBar{background:%s;color:%s;border:none;}'
+            'QMenuBar::item{background:transparent;color:%s;padding:5px 12px;}'
+            'QMenuBar::item:selected{background:%s;color:%s;}'
+            'QMenu{background:%s;color:%s;border:1px solid %s;padding:4px;}'
+            'QMenu::item{background:transparent;padding:5px 22px 5px 16px;}'
+            'QMenu::item:selected{background:%s;color:%s;}'
+            'QMenu::separator{height:1px;background:%s;margin:4px 8px;}'
+            % (window, text, text, hover, accent, surface, text,
+               '#3a3a3a' if dark else '#e2e5ea', hover, accent,
+               '#3a3a3a' if dark else '#e2e5ea'))
+
     def addMenu(self, title: str) -> QMenu:
         """在菜单栏加一级菜单，返回 ``QMenu``。"""
         menu = self.menuBar().addMenu(title)
@@ -423,6 +451,31 @@ class DockShell(_ShellMixin, QMainWindow):
 
         self._routes = {}
         self._docks = {}
+        self.applyNativeTheme()
+        self.applyTabTheme()
+        from ..core.config import qconfig
+        qconfig.themeChangedFinished.connect(self.applyNativeTheme)
+        qconfig.themeChangedFinished.connect(self.applyTabTheme)
+
+    # -- 主题 -------------------------------------------------------------
+    def applyTabTheme(self) -> None:
+        """中央页签条按主题上色：深色下不写就会出现一条惨白标签栏。"""
+        from ..theme.style_sheet import themeColor
+
+        dark = isDarkTheme()
+        text = '#c9c9c9' if dark else '#3a3f45'
+        accent = themeColor().name()
+        self.tabs.setStyleSheet(
+            'QTabWidget::pane{border:none;background:transparent;}'
+            'QTabBar{background:transparent;}'
+            'QTabBar::tab{background:transparent;color:%s;padding:6px 14px;'
+            'border:none;border-bottom:2px solid transparent;font-size:13px;}'
+            'QTabBar::tab:hover{color:%s;}'
+            'QTabBar::tab:selected{color:%s;border-bottom-color:%s;}'
+            % (text, accent, accent, accent))
+        for dock in self._docks.values():
+            dock.setStyleSheet('QDockWidget{background:%s;}'
+                               % ('#232323' if dark else '#ffffff'))
 
     # -- 中央标签页 -------------------------------------------------------
     def addPage(self, route: str, widget: QWidget, title: str = '', icon=None,
@@ -472,6 +525,7 @@ class DockShell(_ShellMixin, QMainWindow):
         self._docks[name or title] = dock
         if name:
             self.register(name, dock)
+        self.applyTabTheme()
         return dock
 
     def dock(self, name: str):

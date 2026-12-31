@@ -5,8 +5,8 @@ from typing import List, Union
 import weakref
 
 from PyQt5.QtCore import QFile, QObject, QEvent
-from PyQt5.QtGui import QColor
-from PyQt5.QtWidgets import QWidget
+from PyQt5.QtGui import QColor, QPalette
+from PyQt5.QtWidgets import QApplication, QWidget
 
 from ..core.config import qconfig, Theme, isDarkTheme
 
@@ -411,6 +411,45 @@ def updateStyleSheet(lazy=False):
         styleSheetManager.deregister(widget)
 
 
+def applyPalette(dark: bool) -> None:
+    """让原生控件跟着主题走。
+
+    QSS 只盖住自己写过的部件；``QDockWidget`` / ``QTabWidget`` / ``QMainWindow`` 这些
+    没有样式的容器底色来自 QPalette，深色主题下不换调色板就会出现"内容区是深的、
+    停靠面板和标签栏还是白的"那种半深半浅的界面。
+    """
+    app = QApplication.instance()
+    if app is None:
+        return
+    if not dark:
+        app.setPalette(QPalette())
+        return
+    palette = QPalette()
+    window = QColor('#1c1c1c')
+    base = QColor('#242424')
+    text = QColor('#ededed')
+    dim = QColor('#a6a6a6')
+    accent = QColor(qconfig.themeColor.value)
+    if not accent.isValid():
+        accent = QColor('#29f1ff')
+    palette.setColor(QPalette.Window, window)
+    palette.setColor(QPalette.WindowText, text)
+    palette.setColor(QPalette.Base, base)
+    palette.setColor(QPalette.AlternateBase, QColor('#2b2b2b'))
+    palette.setColor(QPalette.ToolTipBase, base)
+    palette.setColor(QPalette.ToolTipText, text)
+    palette.setColor(QPalette.Text, text)
+    palette.setColor(QPalette.Button, window)
+    palette.setColor(QPalette.ButtonText, text)
+    palette.setColor(QPalette.BrightText, QColor('#ffffff'))
+    palette.setColor(QPalette.Link, accent)
+    palette.setColor(QPalette.Highlight, accent)
+    palette.setColor(QPalette.HighlightedText, QColor('#101010'))
+    palette.setColor(QPalette.Disabled, QPalette.Text, dim)
+    palette.setColor(QPalette.Disabled, QPalette.ButtonText, dim)
+    app.setPalette(palette)
+
+
 def setTheme(theme: Theme, save=False, lazy=False):
     """ set the theme of application
 
@@ -427,6 +466,7 @@ def setTheme(theme: Theme, save=False, lazy=False):
     """
     qconfig.set(qconfig.themeMode, theme, save)
     updateStyleSheet(lazy)
+    applyPalette(isDarkTheme())
     qconfig.themeChangedFinished.emit()
 
 

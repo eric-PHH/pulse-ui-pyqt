@@ -238,12 +238,12 @@ class TrendChart(IndustrialWidget):
             if label:
                 painter.setFont(smallFont)
                 metrics = QFontMetrics(smallFont)
-                boxW = metrics.horizontalAdvance(label) + 10
+                boxW = metrics.horizontalAdvance(label) + 14
                 boxH = metrics.height() + 2
                 top = y - boxH - 3
                 if top < plot.top() + 1:
                     top = y + 3
-                box = QRectF(plot.right() - boxW - 2, top, boxW, boxH)
+                box = QRectF(plot.left() + 4, top, boxW, boxH)
                 painter.setPen(Qt.NoPen)
                 painter.setBrush(surfaceColor() if isDarkTheme()
                                  else QColor(255, 255, 255, 236))
